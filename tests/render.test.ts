@@ -39,35 +39,48 @@ describe('helpers', () => {
 describe('rendered page', () => {
   const html = renderBody()
 
-  it('renders every plate with a numbered figure and caption', () => {
-    const plates = html.match(/<article class="plate/g) ?? []
-    expect(plates).toHaveLength(10)
-    expect((html.match(/<figcaption>/g) ?? []).length).toBe(10)
-    expect(html).toContain('Fig. 2.')
+  it('renders three case studies and seven expandable entries', () => {
+    expect(html.match(/<article class="plate"/g) ?? []).toHaveLength(3)
+    expect(html.match(/<details class="entry"/g) ?? []).toHaveLength(7)
   })
 
-  it('substitutes figure references in the text', () => {
-    expect(html).not.toContain('{fig}')
-    expect(html).toContain('(Fig. 2)')
+  it('numbers every figure once and in order', () => {
+    const nums = [...html.matchAll(/Fig\. (\d+)\./g)].map((m) => Number(m[1]))
+    expect(nums).toEqual(nums.map((_, i) => i + 1))
   })
 
-  it('gives every image alt text and dimensions', () => {
+  it('gives every image alt text, dimensions and an enlarge link', () => {
     for (const tag of html.match(/<img [^>]+>/g) ?? []) {
+      if (tag.includes('zoom-img')) continue
       expect(tag).toMatch(/alt="[^"]{20,}"/)
       expect(tag).toMatch(/width="\d+" height="\d+"/)
     }
+    expect((html.match(/class="zoom"/g) ?? []).length).toBeGreaterThanOrEqual(5)
+  })
+
+  it('links public evidence at pinned commits and labels private evidence', () => {
+    expect(html).toMatch(/github\.com\/FrankieBiz\/Faultline\/blob\/[0-9a-f]{40}\//)
+    expect(html).toContain('Private repository, checked against a local copy.')
   })
 
   it('contains no link to a private repository', () => {
-    for (const repo of ['HFT-PLY', 'hft-quant-platform', 'HFTv2', 'nvda-intraday-research', 'hermes-grants-studio', 'spotter', 'LitWebsite']) {
-      expect(html).not.toContain(`github.com/FrankieBiz/${repo}"`)
+    for (const repo of ['HFT-PLY', 'hft-quant-platform', 'HFTv2', 'nvda-intraday-research', 'hermes-grants-studio', 'spotter', 'LitWebsite', 'wharton-data-science-comp']) {
+      expect(html).not.toContain(`github.com/FrankieBiz/${repo}`)
     }
   })
 
-  it('links the résumé and email from the first screen', () => {
+  it('puts the three case studies on the first screen and hides the inert filter bar', () => {
     const title = html.slice(0, html.indexOf('</header>'))
-    expect(title).toContain('href="resume.pdf"')
+    for (const id of ['faultline', 'isonade', 'chessbot']) expect(title).toContain(`href="#${id}"`)
     expect(title).toContain('mailto:')
-    expect(title).toContain('href="#faultline"')
+    expect(html).toMatch(/class="filters"[^>]*hidden/)
+  })
+
+  it('omits résumé links while the switch is off', () => {
+    expect(html).not.toContain('resume.pdf')
+  })
+
+  it('places the shelf after the work', () => {
+    expect(html.indexOf('id="shelf"')).toBeGreaterThan(html.indexOf('id="more"'))
   })
 })

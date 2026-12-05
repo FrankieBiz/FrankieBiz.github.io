@@ -1,9 +1,10 @@
 # Frankie Bisignano: a catalogue of work
 
-Version 2 of the portfolio. A static, one-page catalogue: an index of numbered plates
-you can filter by area, then one plate per project, each shown with a real artifact
-from its repository (a screenshot, a chart drawn from the repository's data, or a table
-from its documents). The design system is in [DESIGN.md](DESIGN.md).
+Version 2 of the portfolio. A static, one-page catalogue: the three strongest projects
+on the first screen and as full case studies, then seven concise, expandable entries
+you can filter by area, then a shelf of smaller work. Each project shows a real artifact
+from its repository and links its evidence at a pinned commit (private evidence is
+labelled as checked locally). The design system is in [DESIGN.md](DESIGN.md).
 
 The previous WebGL "launch to orbit" site is in Git history (commit `4e04343` and
 earlier on `main`).
@@ -31,23 +32,27 @@ Requires Node 22.12+. `npm run qa` uses Playwright's Chromium
 - `src/content/site.ts`: name, introduction, about, how I work, contact links.
 - `src/render/`: turns the content into HTML. `vite.config.ts` runs it at build time
   (and on each dev request), so the page is complete without JavaScript.
-- `src/main.ts`: progressive enhancement only: the index filter, keyboard plate turning,
+- `src/main.ts`: progressive enhancement only: the entry filter, opening linked entries,
+  keyboard plate turning, click-to-enlarge,
   and the Isonade chart's scrubber and one-time reveal.
 - `src/data/*.json`: chart data with provenance (repository, commit, path), written by
   `npm run data` from the public repositories via `gh`.
 - `public/artifacts/`: screenshots fetched from the public repositories by
   `npm run artifacts`, as responsive WebP.
-- `public/og.png` and the placeholder `public/resume.pdf`: `npm run og`.
+- `public/og.png`: `npm run og`.
 
 The three refresh scripts need an authenticated `gh`; their output is committed so the
 build never touches the network.
 
 ## Before publishing
 
-- Replace `public/resume.pdf`; the current file is a placeholder.
+- Résumé links are switched off. Add the real PDF as `public/resume.pdf`, then set
+  `links.resume` to `'resume.pdf'` in `src/content/site.ts` (one line).
 - Confirm the email address in `src/content/site.ts` is the one to publish.
-- Read the "What I learned", About and How I work copy: it was drafted from the
-  repositories and should sound like you.
+- Read the project write-ups, About and Working habits: drafted from the repositories,
+  they should sound like you.
+- The foundation's own site lists founders' contact details; review it before sending
+  recruiters there.
 
 ## Deploy
 

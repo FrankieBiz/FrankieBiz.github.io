@@ -1,39 +1,45 @@
+import type { Evidence } from './types.ts'
+
 export const site = {
   name: 'Frankie Bisignano',
   url: 'https://frankiebiz.github.io/',
-  title: 'Frankie Bisignano: a catalogue of work, 2025–2026',
+  title: 'Frankie Bisignano: projects, 2025–2026',
   description:
-    'High-school builder near Philadelphia. Market research that reports when there is no edge, an AI repair tool that won’t trust its own patches, iOS apps that say when they’re guessing.',
-  subtitle: 'A catalogue of work, 2025–2026. Market research, apps and tools, including the experiments that didn’t pan out.',
+    'High-school student near Philadelphia looking for an internship in quant research, machine learning, iOS or developer tooling. Projects include a checker for AI-written bug fixes, a market simulator and an in-browser chess coach.',
   lede: [
-    'I’m a high-school student near Philadelphia. I build software that has to prove itself: a market simulator that told me there was no edge, an AI repair tool that won’t accept a patch until independent checks pass, and an iOS logger that says when it’s estimating.',
-    'I’m looking for an internship in quant research, machine learning, iOS or developer tooling.',
+    'I’m a high-school student near Philadelphia looking for an internship in quant research, machine learning, iOS or developer tooling.',
+    'Start with a checker for AI-written bug fixes, a market simulator whose stress tests rejected its own strategy, and a chess coach that runs Stockfish in your browser.',
   ],
   links: {
-    resume: 'resume.pdf',
+    /**
+     * Résumé link switch. `null` hides every Résumé link while public/resume.pdf
+     * doesn't exist. Put the real PDF at public/resume.pdf and set this to
+     * 'resume.pdf' to bring the links back.
+     */
+    resume: null as string | null,
     email: 'frankabisignano@gmail.com',
     github: 'https://github.com/FrankieBiz',
   },
   about: [
-    'I started writing trading bots in late 2025. The first one scored news headlines for sentiment and turned them into signals for Exxon stock. Most of what I’ve learned since came from building better ways to find out that ideas like that don’t work, and then using them on my own ideas.',
-    'Outside the markets I build iOS apps, mostly for lifting, which I do a lot of, and tools for the AI coding agents I work with every day. I founded Beyond Limits Care Foundation, which brings farm and equine therapy to children with special needs. In the winter I ski.',
+    'My first trading bot, in December 2025, scored news headlines for sentiment and turned them into signals for Exxon stock. The market projects above came after it.',
+    'I also build iOS apps, mostly for lifting, and tools for working with AI coding agents. I co-founded Beyond Limits Care Foundation, which runs farm and equine therapy programs for children with special needs. In the winter I ski.',
   ],
-  howIWork: [
+  /** Working habits, each tied to the file that shows it. */
+  habits: [
     {
-      lead: 'The rule comes before the data.',
-      body: 'Pass-or-fail criteria, test periods and costs go into Git before I download anything. A study that can’t reject its own idea isn’t telling me much.',
+      lead: 'Decision rules committed before data',
+      body: 'The SPY study’s data, periods, costs and verdict table were committed to Git before any data was downloaded, and its holdout can be released once.',
+      evidence: { repo: 'hft-quant-platform', path: 'studies/spy-daily-v1/PREREGISTRATION.md', private: true },
     },
     {
-      lead: 'Limits go next to results.',
-      body: 'Every number I report says what it was measured on and what hasn’t been tested yet. You’ll see that on every plate here.',
+      lead: 'iOS engines tested on Linux',
+      body: 'Hardset’s engine imports only Foundation, so 746 of its tests run on the Linux machine I use; a macOS runner builds the app and drives it in the Simulator.',
+      evidence: { repo: 'hardset', path: 'README.md' },
     },
     {
-      lead: 'Agents write code; tests decide.',
-      body: 'I build with Claude and Codex daily. I treat their output the way FaultLine treats a patch: it counts once a check I trust passes, and I keep the diffs small enough to read.',
+      lead: 'Recorded evidence for results',
+      body: 'FaultLine exports each verified repair as a checksummed, script-free replay that can be re-checked offline.',
+      evidence: { repo: 'Faultline', path: 'README.md' },
     },
-    {
-      lead: 'Test on the machine you have.',
-      body: 'My computer runs Linux, so even my iOS engines are written to be tested there, and CI on macOS covers the rest. Things I haven’t been able to check on a real device are listed as unchecked.',
-    },
-  ],
-} as const
+  ] satisfies { lead: string; body: string; evidence: Evidence }[],
+}

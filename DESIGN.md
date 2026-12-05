@@ -38,10 +38,15 @@ accents in headings. Labels are sentence case and as short as they can be.
 ## Layout
 
 12-column grid, 24px gutter, max width 1320px, side margin `clamp(20px, 4vw, 48px)`.
-Every plate uses the same skeleton: plate numeral in columns 1–3, title and result in
-4–12, the artifact in 4–12, then marginalia (1–3), essay (4–9) and sources (10–12).
-Below 900px everything stacks into one column; below 600px the charts switch to a
-narrow drawing with larger type.
+First screen: name (columns 1–7) beside a two-sentence lede (8–12), then the three
+featured projects in a row directly underneath. Three full case studies follow: plate
+numeral in columns 1–3, title, plain-language descriptor and result in 4–12, artifacts
+(wide screenshots and the Isonade chart span the full width; diffs, tables and small
+screenshots sit in 4–12 or 4–8), then marginalia (1–3), project-specific sections (4–9)
+and evidence (10–12). The remaining seven projects are expandable entries in a single
+list; the shelf of smaller work comes after them. Below 900px everything stacks; below
+600px the charts switch to a narrow drawing with larger type and the phone screenshots
+show one large screen with a link to the second.
 
 ## Spacing and radii
 
@@ -69,9 +74,14 @@ and functional.
 
 ## Interaction patterns
 
-- **Index filter**: toggle buttons with `aria-pressed`; result count announced politely.
-- **Plate turning**: ← and → turn plates when a plate is on screen (not while the chart
-  has focus). The folio at the bottom right shows the current plate and offers the same
-  two buttons; it hides on phones.
+- **Entry filter**: text toggles with `aria-pressed` and an underline for the active one;
+  result count announced politely. Hidden without JavaScript, since it would be inert.
+- **Plate turning**: ← and → turn plates only while a plate covers the reading line (not
+  while the chart or a dialog has focus, and never from About or Contact). The folio is
+  a quiet label in the left margin column, shown only at 1100px and wider so it can't
+  cover an artifact.
+- **Enlarge**: every screenshot is a link to its full-size file; with JavaScript it opens
+  in a modal `<dialog>` (opacity fade, none under reduced motion) and Escape returns focus.
+- **Entries**: native `<details>`; linking to an entry's id opens it.
 - **Chart scrubber**: pointer or ← → (Shift for 6 hours, Home/End) reads every series'
   value at that hour into a live region under the chart.

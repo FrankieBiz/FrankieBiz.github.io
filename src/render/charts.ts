@@ -195,7 +195,7 @@ export function powerBoard(): string {
   const teams = whsdsc.teams
   const half = Math.ceil(teams.length / 2)
   const col = (rows: typeof teams) =>
-    `<table class="board"><thead><tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col"><span class="vh">Power score bar</span></th><th scope="col">Score</th><th scope="col">Elo</th></tr></thead><tbody>${rows
+    `<table class="board"><colgroup><col class="c-rank"><col class="c-team"><col class="c-bar"><col class="c-score"><col class="c-elo"></colgroup><thead><tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col"><span class="vh">Power score bar</span></th><th scope="col">Score</th><th scope="col">Elo</th></tr></thead><tbody>${rows
       .map(
         (t) =>
           `<tr><td class="num">${t.rank}</td><th scope="row">${esc(titleCaseTeam(t.team))}</th><td class="bar-cell" aria-hidden="true"><span class="bar" style="--v:${t.powerScore.toFixed(3)}"></span></td><td class="num">${t.powerScore.toFixed(3)}</td><td class="num">${t.elo}</td></tr>`,
