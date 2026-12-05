@@ -1,48 +1,45 @@
-/**
- * Site-wide copy. Everything here is placeholder until the real portfolio
- * content is ready — edit freely, the layout adapts.
- */
-
-export type ShapeId = 'rocket' | 'graph' | 'ring' | 'lattice' | 'sheets'
-
-export interface ContactLink {
-  id: string
-  label: string
-  /** Short description shown next to the link. */
-  detail: string
-  href: string
-  /** Particle formation shown while this link is hovered or focused. */
-  shape: ShapeId
-}
+import type { Evidence } from './types.ts'
 
 export const site = {
-  name: { first: 'Frankie', last: 'Bisignano' },
-  callsign: 'FB-01',
-  role: 'Software engineer',
-  intro: 'Projects, experiments and open-source work. The first payloads are being prepared for launch.',
-
-  manifesto: [
-    'I build software the way rockets get built: test it, break it, fix it, fly it again.',
-    'Small, sharp tools. Interfaces that feel physical. Systems that survive contact with reality.',
-    'Everything here is a work in progress, and that is the point.',
+  name: 'Frankie Bisignano',
+  url: 'https://frankiebiz.github.io/',
+  title: 'Frankie Bisignano: projects, 2025–2026',
+  description:
+    'High-school student near Philadelphia looking for an internship in quant research, machine learning, iOS or developer tooling. Projects include a checker for AI-written bug fixes, a market simulator and an in-browser chess coach.',
+  lede: [
+    'I’m a high-school student near Philadelphia looking for an internship in quant research, machine learning, iOS or developer tooling.',
+    'Start with a checker for AI-written bug fixes, a market simulator whose stress tests rejected its own strategy, and a chess coach that runs Stockfish in your browser.',
   ],
-
-  /** Captions shown during the launch sequence, in order. */
-  launch: ['Internal power', 'Ignition', 'Liftoff', 'Max-Q', 'Main engine cutoff'],
-
-  payloadsIntro: {
-    heading: 'Payloads',
-    body: 'Selected work, in orbit soon. Each module below is a reserved slot for a project.',
+  links: {
+    /**
+     * Résumé link switch. `null` hides every Résumé link while public/resume.pdf
+     * doesn't exist. Put the real PDF at public/resume.pdf and set this to
+     * 'resume.pdf' to bring the links back.
+     */
+    resume: null as string | null,
+    email: 'frankabisignano@gmail.com',
+    github: 'https://github.com/FrankieBiz',
   },
-
-  contact: {
-    heading: 'Open a channel',
-    body: 'Collaborations, questions or a good idea. Pick a frequency.',
-    links: [
-      { id: 'github', label: 'GitHub', detail: 'Code and experiments', href: '#', shape: 'graph' },
-      { id: 'email', label: 'Email', detail: 'The direct line', href: '#', shape: 'ring' },
-      { id: 'linkedin', label: 'LinkedIn', detail: 'Work history', href: '#', shape: 'lattice' },
-      { id: 'resume', label: 'Résumé', detail: 'One-page summary', href: '#', shape: 'sheets' },
-    ] satisfies ContactLink[],
-  },
-} as const
+  about: [
+    'My first trading bot, in December 2025, scored news headlines for sentiment and turned them into signals for Exxon stock. The market projects above came after it.',
+    'I also build iOS apps, mostly for lifting, and tools for working with AI coding agents. I co-founded Beyond Limits Care Foundation, which runs farm and equine therapy programs for children with special needs. In the winter I ski.',
+  ],
+  /** Working habits, each tied to the file that shows it. */
+  habits: [
+    {
+      lead: 'Decision rules committed before data',
+      body: 'The SPY study’s data, periods, costs and verdict table were committed to Git before any data was downloaded, and its holdout can be released once.',
+      evidence: { repo: 'hft-quant-platform', path: 'studies/spy-daily-v1/PREREGISTRATION.md', private: true },
+    },
+    {
+      lead: 'iOS engines tested on Linux',
+      body: 'Hardset’s engine imports only Foundation, so 746 of its tests run on the Linux machine I use; a macOS runner builds the app and drives it in the Simulator.',
+      evidence: { repo: 'hardset', path: 'README.md' },
+    },
+    {
+      lead: 'Recorded evidence for results',
+      body: 'FaultLine exports each verified repair as a checksummed, script-free replay that can be re-checked offline.',
+      evidence: { repo: 'Faultline', path: 'README.md' },
+    },
+  ] satisfies { lead: string; body: string; evidence: Evidence }[],
+}

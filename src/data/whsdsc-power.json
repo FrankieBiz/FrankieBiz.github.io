@@ -1,0 +1,201 @@
+{
+ "source": {
+  "repo": "WHSDSC_2026",
+  "commit": "a816d4f788a81142cbd3b5f04bc4e359eea51176",
+  "path": "power_rankings.csv"
+ },
+ "teams": [
+  {
+   "rank": 1,
+   "team": "brazil",
+   "powerScore": 0.9106,
+   "elo": 1674
+  },
+  {
+   "rank": 2,
+   "team": "thailand",
+   "powerScore": 0.8759,
+   "elo": 1587
+  },
+  {
+   "rank": 3,
+   "team": "china",
+   "powerScore": 0.8547,
+   "elo": 1627
+  },
+  {
+   "rank": 4,
+   "team": "netherlands",
+   "powerScore": 0.8091,
+   "elo": 1581
+  },
+  {
+   "rank": 5,
+   "team": "uk",
+   "powerScore": 0.8063,
+   "elo": 1532
+  },
+  {
+   "rank": 6,
+   "team": "pakistan",
+   "powerScore": 0.775,
+   "elo": 1624
+  },
+  {
+   "rank": 7,
+   "team": "new_zealand",
+   "powerScore": 0.7631,
+   "elo": 1605
+  },
+  {
+   "rank": 8,
+   "team": "peru",
+   "powerScore": 0.7009,
+   "elo": 1577
+  },
+  {
+   "rank": 9,
+   "team": "mexico",
+   "powerScore": 0.6775,
+   "elo": 1474
+  },
+  {
+   "rank": 10,
+   "team": "serbia",
+   "powerScore": 0.6706,
+   "elo": 1530
+  },
+  {
+   "rank": 11,
+   "team": "india",
+   "powerScore": 0.6481,
+   "elo": 1535
+  },
+  {
+   "rank": 12,
+   "team": "iceland",
+   "powerScore": 0.6222,
+   "elo": 1612
+  },
+  {
+   "rank": 13,
+   "team": "guatemala",
+   "powerScore": 0.6116,
+   "elo": 1501
+  },
+  {
+   "rank": 14,
+   "team": "morocco",
+   "powerScore": 0.5266,
+   "elo": 1509
+  },
+  {
+   "rank": 15,
+   "team": "indonesia",
+   "powerScore": 0.5197,
+   "elo": 1512
+  },
+  {
+   "rank": 16,
+   "team": "saudi_arabia",
+   "powerScore": 0.5191,
+   "elo": 1457
+  },
+  {
+   "rank": 17,
+   "team": "france",
+   "powerScore": 0.51,
+   "elo": 1417
+  },
+  {
+   "rank": 18,
+   "team": "philippines",
+   "powerScore": 0.5041,
+   "elo": 1497
+  },
+  {
+   "rank": 19,
+   "team": "ethiopia",
+   "powerScore": 0.4563,
+   "elo": 1572
+  },
+  {
+   "rank": 20,
+   "team": "south_korea",
+   "powerScore": 0.4506,
+   "elo": 1456
+  },
+  {
+   "rank": 21,
+   "team": "panama",
+   "powerScore": 0.4062,
+   "elo": 1447
+  },
+  {
+   "rank": 22,
+   "team": "oman",
+   "powerScore": 0.3453,
+   "elo": 1461
+  },
+  {
+   "rank": 23,
+   "team": "uae",
+   "powerScore": 0.3062,
+   "elo": 1431
+  },
+  {
+   "rank": 24,
+   "team": "vietnam",
+   "powerScore": 0.3059,
+   "elo": 1472
+  },
+  {
+   "rank": 25,
+   "team": "canada",
+   "powerScore": 0.3031,
+   "elo": 1435
+  },
+  {
+   "rank": 26,
+   "team": "germany",
+   "powerScore": 0.2919,
+   "elo": 1430
+  },
+  {
+   "rank": 27,
+   "team": "singapore",
+   "powerScore": 0.2828,
+   "elo": 1456
+  },
+  {
+   "rank": 28,
+   "team": "switzerland",
+   "powerScore": 0.2506,
+   "elo": 1475
+  },
+  {
+   "rank": 29,
+   "team": "usa",
+   "powerScore": 0.245,
+   "elo": 1366
+  },
+  {
+   "rank": 30,
+   "team": "rwanda",
+   "powerScore": 0.1906,
+   "elo": 1358
+  },
+  {
+   "rank": 31,
+   "team": "kazakhstan",
+   "powerScore": 0.1891,
+   "elo": 1389
+  },
+  {
+   "rank": 32,
+   "team": "mongolia",
+   "powerScore": 0.1713,
+   "elo": 1403
+  }
+ ]
+}
