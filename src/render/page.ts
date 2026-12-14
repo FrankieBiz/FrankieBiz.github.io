@@ -1,9 +1,9 @@
-import isonade from '../data/isonade-ethusdc.json' with { type: 'json' }
+import { replay, shop } from './previews.ts'
 import { groups, PINS, projects, shelf } from '../content/projects.ts'
 import { site } from '../content/site.ts'
 import type { Artifact, Evidence, ImageSpec, Project, Section } from '../content/types.ts'
 import { feeChart, isonadeChart, powerBoard } from './charts.ts'
-import { esc, roman, srcset, usd } from './util.ts'
+import { esc, roman, srcset } from './util.ts'
 
 const groupLabel = (id: string) => groups.find((g) => g.id === id)?.label ?? id
 
@@ -47,38 +47,15 @@ function preview(p: Project): string {
     return `<div id="opera">${zoomImg(first, '1440px', 'cover')}</div>
 <button type="button" class="inspect" hidden aria-controls="opera">Inspect 6…Nf6</button>`
   }
-  if (p.id === 'faultline' && first?.kind === 'diff') {
-    const line = (prefix: string) => esc(first.lines.find((l) => l.startsWith(prefix))!.slice(1).trim())
-    const verdict = (key: string) => esc(first.record.find(([label]) => label === key)![1])
-    return `<div class="replay">
-<p>Recorded repair · checkout.py</p>
-<div role="group" aria-label="Compare the checkout code">
-<button type="button" aria-pressed="false" aria-controls="baseline">Before</button>
-<button type="button" aria-pressed="true" aria-controls="patched">After</button>
-</div>
-<div aria-live="polite">
-<div id="baseline" hidden><code>${line('-')}</code><p>${verdict('Baseline')}</p></div>
-<div id="patched"><code>${line('+')}</code><p>Assertions · ${verdict('Assertions')}</p></div>
-</div>
-</div>`
-  }
-  if (p.id !== 'isonade') throw new Error(`Missing preview for ${p.id}`)
-  const model = isonade.series.find((s) => s.key === 'hawkes_hybrid_ml')!
-  const low = Math.min(...model.points)
-  const range = Math.max(...model.points) - low || 1
-  const points = model.points.map((v, i) =>
-    `${(600 * i / (model.points.length - 1)).toFixed(1)},${(180 - 170 * (v - low) / range).toFixed(1)}`)
-  return `<div class="simulation">
-<p>ETHUSDC · V4 · Optimistic simulation</p>
-<strong>${usd(model.netPnlUsd, { sign: true, digits: 2 })}</strong>
-<svg viewBox="0 0 600 190" aria-hidden="true"><polyline points="${points.join(' ')}" stroke="currentColor" stroke-width="2" fill="none"/></svg>
-<p>72 hours · 28–30 March 2024 · No maker fee</p>
-</div>`
+  if (p.id === 'faultline' && first?.kind === 'diff') return shop(first)
+  const results = p.artifacts[1]
+  if (p.id === 'isonade' && results?.kind === 'table') return replay(results)
+  throw new Error(`Missing preview for ${p.id}`)
 }
 
 const subjects: Record<string, [string, string]> = {
-  faultline: ['AI patch verification', 'A missing coupon crashed checkout. The patch sets the discount to zero when the lookup fails.'],
-  isonade: ['Market simulation in Rust', 'With trade-backed fills, measured delay and a 1 bp fee, the same strategy lost $10.22.'],
+  faultline: ['AI patch verification', 'The quick patch stops the crash. Try it with TENOFF.'],
+  isonade: ['Market simulation in Rust', 'The curve shows the optimistic simulation. The other runs show final results only.'],
   chessbot: ['Chess analysis with Stockfish', 'In the 1858 Opera Game, why does 6…Nf6 lose a pawn? Stockfish shows the reply.'],
 }
 

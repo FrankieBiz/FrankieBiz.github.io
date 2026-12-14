@@ -106,20 +106,76 @@ try {
     const page = await ctx.newPage()
     await page.goto(BASE, { waitUntil: 'networkidle' })
     await settle(page)
+    check('ChessBot opens on the full board', await page.locator('#opera:not(.detail) .cover img').isVisible() &&
+      await page.locator('[aria-controls="preview-chessbot"][aria-pressed=true]').isVisible())
     await page.locator('.inspect').press('Enter')
     check('keyboard reveals the recorded move card', await page.locator('#opera.detail').isVisible())
     await page.locator('.inspect').press('Space')
     check('full board restored', await page.locator('#opera.detail').count() === 0)
-    await page.click('[aria-controls="preview-isonade"]')
-    const simulation = await page.locator('#preview-isonade:visible').innerText()
-    check('optimistic and realistic outcomes stay together', simulation.includes('+$32.95') && simulation.includes('$10.22'))
-    await page.locator('[aria-controls="preview-faultline"]').press('Enter')
-    await page.click('[aria-controls="baseline"]')
-    const beforePatch = await page.locator('#baseline:visible').innerText()
-    await page.click('[aria-controls="patched"]')
-    const afterPatch = await page.locator('#patched:visible').innerText()
-    check('compare the recorded failure and repair', beforePatch.includes('TypeError') && beforePatch.includes('get(coupon_code)') &&
-      afterPatch.includes('get(coupon_code, 0)') && afterPatch.includes('44 of 44 passed') && await page.locator('#baseline').isHidden())
+    const preview = (id) => page.locator(`[aria-controls="preview-${id}"]`)
+    await preview('faultline').press('Enter')
+    const shop = page.locator('.shop')
+    const receipt = shop.locator('.receipt')
+    const patch = shop.locator('.patch:visible')
+    check('missing coupon exposes the seeded checkout crash', (await receipt.innerText()).includes('HTTP 500') &&
+      (await patch.innerText()).includes('TypeError'))
+    await shop.locator('.coupon').click()
+    check('valid coupon works on the original', await receipt.locator('[data-actual]').innerText() === '$18.00')
+    await shop.getByRole('button', { name: 'Quick patch' }).press('Space')
+    check('HTTP 201 still fails the coupon total', (await receipt.innerText()).includes('HTTP 201 · Wrong total') &&
+      await receipt.locator('[data-actual]').innerText() === '$19.99' && await receipt.locator('[data-expected]').innerText() === '$18.00' &&
+      (await patch.locator('.failed').innerText()).includes('TENOFF'))
+    await shop.getByRole('button', { name: 'Fix' }).click()
+    check('recorded fix preserves the discount', (await patch.innerText()).includes('get(coupon_code, 0)') && await patch.locator('ins').innerText() === ', 0' &&
+      await receipt.locator('[data-actual]').innerText() === '$18.00' && await patch.locator('.failed').count() === 0)
+    await shop.locator('.coupon').click()
+    check('recorded fix prices the missing coupon too', await receipt.locator('[data-actual]').innerText() === '$19.99')
+    await shop.locator('.reset').click()
+
+    await preview('isonade').click()
+    const market = page.locator('.market')
+    const slider = market.getByRole('slider')
+    const amount = market.locator('.pnl')
+    check('optimistic path ends above both realistic results', await amount.innerText() === '+$32.95' &&
+      (await market.locator('.results span').allTextContents()).join(' ').includes('+$32.95 −$10.22 −$19.53'))
+    await slider.press('Home')
+    check('Home selects the start', await amount.innerText() === '$0.00')
+    await slider.press('ArrowRight')
+    await slider.press('ArrowRight')
+    check('arrow keys update time and net P&L without turning plates', await amount.innerText() === '+$2.79' &&
+      (await slider.getAttribute('aria-valuetext')).includes('0 h 26 m') && page.url() === BASE)
+    await slider.press('End')
+    const plot = await market.locator('.plot').boundingBox()
+    await page.mouse.move(plot.x + plot.width, plot.y + 10)
+    await page.mouse.down()
+    await page.mouse.move(plot.x + plot.width * 0.5, plot.y + 20, { steps: 10 })
+    await page.mouse.up()
+    check('dragging the plot synchronizes the marker and slider', await amount.innerText() === '+$15.54' &&
+      Math.abs(parseFloat(await market.locator('circle').getAttribute('cx')) - 50) < 1 &&
+      Math.abs(Number(await slider.inputValue()) - 166.5) < 1)
+    for (const [label, detail, delta] of [
+      ['Stress', '2 bp fee', '−$52.48'], ['Optimistic', '0 bp maker fee', 'baseline'], ['Measured', '1 bp fee', '−$43.17'],
+    ]) {
+      await market.getByRole('button', { name: new RegExp(label) }).click()
+      check(`${label} comparison leaves the optimistic replay in place`, await amount.innerText() === '+$15.54' &&
+        (await market.locator('.setting').innerText()).includes(detail) && (await market.locator('.swing').innerText()).includes(delta))
+    }
+    await preview('chessbot').click()
+    await page.locator('.inspect').click()
+    await preview('isonade').click()
+    check('returning to the replay keeps its cursor and comparison', await amount.innerText() === '+$15.54' &&
+      (await market.locator('.swing').innerText()).includes('−$43.17'))
+    await preview('chessbot').click()
+    check('returning to ChessBot keeps its move detail', await page.locator('#opera.detail').isVisible())
+    await page.locator('.inspect').click()
+    await preview('faultline').click()
+    for (let i = 0; i < 3; i++) {
+      await shop.locator('.coupon').click()
+      await shop.getByRole('button', { name: 'Quick patch' }).click()
+      await shop.locator('.reset').click()
+    }
+    check('revisiting the reset checkout shows the original error', (await receipt.innerText()).includes('HTTP 500') &&
+      await shop.getByRole('button', { name: 'Apply TENOFF' }).isVisible())
     await page.click('.start a[href="#faultline"]')
     await page.waitForTimeout(900)
     await page.screenshot({ path: `${OUT}/1440-plate-faultline.png` })
@@ -147,6 +203,10 @@ try {
     await page.waitForTimeout(100)
     const readout = await page.locator('.scrub-readout').textContent()
     check('chart scrubber reads real values', /Hour \d+\..*Naive market maker −?\$/.test(readout ?? ''), readout?.slice(0, 80))
+    await page.locator('.chart-isonade').press('Home')
+    await page.keyboard.press('ArrowRight')
+    check('study chart keeps its arrow keys', (await page.locator('.scrub-readout').innerText()).startsWith('Hour 1.') &&
+      page.url().endsWith('#isonade'))
     await page.locator('#isonade .fig-table').scrollIntoViewIfNeeded()
     await page.waitForTimeout(200)
     await page.screenshot({ path: `${OUT}/1440-isonade-realistic.png` })
@@ -207,6 +267,34 @@ try {
     const outline = await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle)
     check('focus ring visible on keyboard focus', outline === 'solid', outline)
     await page.screenshot({ path: `${OUT}/1440-focus.png` })
+    await ctx.close()
+  }
+
+  // Exercise both enhanced previews with touch and check the revealed content.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' })
+    const page = await ctx.newPage()
+    await page.goto(BASE, { waitUntil: 'networkidle' })
+    for (const id of ['faultline', 'isonade']) {
+      await page.locator(`[aria-controls="preview-${id}"]`).tap()
+      const panel = page.locator(`#preview-${id}`)
+      const y = await page.evaluate(() => scrollY)
+      if (id === 'faultline') {
+        await panel.locator('.coupon').tap()
+        await panel.getByRole('button', { name: 'Quick patch' }).tap()
+        check('phone checkout shows the wrong price', (await panel.locator('.response').innerText()).includes('Wrong total'))
+      } else {
+        await panel.locator('.plot').tap()
+        await panel.getByRole('button', { name: /Stress/ }).tap()
+        check('phone replay and stress comparison', await panel.locator('.pnl').innerText() === '+$15.54' &&
+          (await panel.locator('.swing').innerText()).includes('−$52.48'))
+      }
+      check(`phone ${id} stays in place and fits`, await page.evaluate((top) =>
+        scrollY === top && document.documentElement.scrollWidth <= innerWidth, y))
+      const axe = await new AxeBuilder({ page }).include(`#preview-${id}`).analyze()
+      results.axe[id] = axe.violations.map((v) => v.id)
+      check(`${id} preview axe violations`, !axe.violations.length, results.axe[id].join(', '))
+    }
     await ctx.close()
   }
 
