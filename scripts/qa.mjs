@@ -106,6 +106,20 @@ try {
     const page = await ctx.newPage()
     await page.goto(BASE, { waitUntil: 'networkidle' })
     await settle(page)
+    await page.locator('.inspect').press('Enter')
+    check('keyboard reveals the recorded move card', await page.locator('#opera.detail').isVisible())
+    await page.locator('.inspect').press('Space')
+    check('full board restored', await page.locator('#opera.detail').count() === 0)
+    await page.click('[aria-controls="preview-isonade"]')
+    const simulation = await page.locator('#preview-isonade:visible').innerText()
+    check('optimistic and realistic outcomes stay together', simulation.includes('+$32.95') && simulation.includes('$10.22'))
+    await page.locator('[aria-controls="preview-faultline"]').press('Enter')
+    await page.click('[aria-controls="baseline"]')
+    const beforePatch = await page.locator('#baseline:visible').innerText()
+    await page.click('[aria-controls="patched"]')
+    const afterPatch = await page.locator('#patched:visible').innerText()
+    check('compare the recorded failure and repair', beforePatch.includes('TypeError') && beforePatch.includes('get(coupon_code)') &&
+      afterPatch.includes('get(coupon_code, 0)') && afterPatch.includes('44 of 44 passed') && await page.locator('#baseline').isHidden())
     await page.click('.start a[href="#faultline"]')
     await page.waitForTimeout(900)
     await page.screenshot({ path: `${OUT}/1440-plate-faultline.png` })
@@ -113,8 +127,9 @@ try {
     await page.waitForTimeout(300)
     await page.screenshot({ path: `${OUT}/1440-faultline-diff.png` })
     const folioHits = await page.evaluate(() => {
-      const f = document.querySelector('.folio')
-      if (!f.classList.contains('on')) return 'folio not shown'
+      const f = document.querySelector('.plate-index')
+      if (!f.querySelector('[href="#faultline"][aria-current]')) return 'wrong plate'
+      if (f.getBoundingClientRect().top !== 0) return 'index not pinned'
       const r = f.getBoundingClientRect()
       const hits = [...document.querySelectorAll('.plate-fig > *')].filter((el) => {
         const b = el.getBoundingClientRect()
@@ -122,9 +137,9 @@ try {
       })
       return hits.length ? `${hits.length} artifacts overlapped` : ''
     })
-    check('folio shown on a plate and clear of artifacts', folioHits === '', folioHits)
+    check('index shown on a plate and clear of artifacts', folioHits === '', folioHits)
 
-    await page.goto(`${BASE}#isonade`, { waitUntil: 'networkidle' })
+    await page.click('.plate-index a[href="#isonade"]')
     await page.waitForTimeout(700)
     await page.screenshot({ path: `${OUT}/1440-plate-isonade.png` })
     const box = await page.locator('.chart-isonade svg.chart-wide').boundingBox()
@@ -142,7 +157,7 @@ try {
     await page.keyboard.press('ArrowRight')
     await page.waitForTimeout(900)
     const hash = await page.evaluate(() => location.hash)
-    const folio = await page.locator('.folio-cur').textContent()
+    const folio = await page.locator('.plate-index [aria-current] span').textContent()
     check('ArrowRight on a plate turns to the next plate', hash === '#chessbot' && folio === 'III', `${hash} folio ${folio}`)
     await page.screenshot({ path: `${OUT}/1440-plate-chessbot.png` })
 
@@ -237,6 +252,8 @@ try {
     const plates = await page.locator('article.plate').count()
     const entries = await page.locator('details.entry').count()
     check('no-JS: three case studies and seven entries present', plates === 3 && entries === 7, `${plates} + ${entries}`)
+    check('no-JS: all three case links visible without inactive preview buttons',
+      await page.locator('.start a:visible').count() === 3 && await page.locator('.showcase button:visible').count() === 0)
     const filtersVisible = await page.locator('.filters').isVisible()
     const folioVisible = await page.locator('.folio').isVisible()
     check('no-JS: filter bar and folio hidden', !filtersVisible && !folioVisible, `filters ${filtersVisible}, folio ${folioVisible}`)
