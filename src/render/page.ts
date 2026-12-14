@@ -1,8 +1,9 @@
+import isonade from '../data/isonade-ethusdc.json' with { type: 'json' }
 import { groups, PINS, projects, shelf } from '../content/projects.ts'
 import { site } from '../content/site.ts'
 import type { Artifact, Evidence, ImageSpec, Project, Section } from '../content/types.ts'
 import { feeChart, isonadeChart, powerBoard } from './charts.ts'
-import { esc, roman, srcset } from './util.ts'
+import { esc, roman, srcset, usd } from './util.ts'
 
 const groupLabel = (id: string) => groups.find((g) => g.id === id)?.label ?? id
 
@@ -40,6 +41,47 @@ ${site.links.resume ? `<li><a class="rh-strong" href="${esc(site.links.resume)}"
 </nav>`
 }
 
+function preview(p: Project): string {
+  const first = p.artifacts[0]
+  if (p.id === 'chessbot' && first?.kind === 'image') {
+    return `<div id="opera">${zoomImg(first, '1440px', 'cover')}</div>
+<button type="button" class="inspect" hidden aria-controls="opera">Inspect 6…Nf6</button>`
+  }
+  if (p.id === 'faultline' && first?.kind === 'diff') {
+    const line = (prefix: string) => esc(first.lines.find((l) => l.startsWith(prefix))!.slice(1).trim())
+    const verdict = (key: string) => esc(first.record.find(([label]) => label === key)![1])
+    return `<div class="replay">
+<p>Recorded repair · checkout.py</p>
+<div role="group" aria-label="Compare the checkout code">
+<button type="button" aria-pressed="false" aria-controls="baseline">Before</button>
+<button type="button" aria-pressed="true" aria-controls="patched">After</button>
+</div>
+<div aria-live="polite">
+<div id="baseline" hidden><code>${line('-')}</code><p>${verdict('Baseline')}</p></div>
+<div id="patched"><code>${line('+')}</code><p>Assertions · ${verdict('Assertions')}</p></div>
+</div>
+</div>`
+  }
+  if (p.id !== 'isonade') throw new Error(`Missing preview for ${p.id}`)
+  const model = isonade.series.find((s) => s.key === 'hawkes_hybrid_ml')!
+  const low = Math.min(...model.points)
+  const range = Math.max(...model.points) - low || 1
+  const points = model.points.map((v, i) =>
+    `${(600 * i / (model.points.length - 1)).toFixed(1)},${(180 - 170 * (v - low) / range).toFixed(1)}`)
+  return `<div class="simulation">
+<p>ETHUSDC · V4 · Optimistic simulation</p>
+<strong>${usd(model.netPnlUsd, { sign: true, digits: 2 })}</strong>
+<svg viewBox="0 0 600 190" aria-hidden="true"><polyline points="${points.join(' ')}" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+<p>72 hours · 28–30 March 2024 · No maker fee</p>
+</div>`
+}
+
+const subjects: Record<string, [string, string]> = {
+  faultline: ['AI patch verification', 'A missing coupon crashed checkout. The patch sets the discount to zero when the lookup fails.'],
+  isonade: ['Market simulation in Rust', 'With trade-backed fills, measured delay and a 1 bp fee, the same strategy lost $10.22.'],
+  chessbot: ['Chess analysis with Stockfish', 'In the 1858 Opera Game, why does 6…Nf6 lose a pawn? Stockfish shows the reply.'],
+}
+
 function titlePage(): string {
   const featured = projects.map((p, i) => ({ p, n: i + 1 })).filter(({ p }) => p.featured)
   return `<header class="title-page" id="top">
@@ -47,18 +89,25 @@ function titlePage(): string {
 ${topNav()}
 <div class="identity">
 <h1 class="name"><span class="name-first">Frankie</span> <span class="name-last">Bisignano</span></h1>
-<div class="lede">${site.lede.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
+<p class="lede">${esc(site.lede[0]!)}</p>
 </div>
-<nav class="start" aria-label="Three projects to start with">
+<div class="showcase">
+<nav class="start" aria-label="Featured projects">
+<p hidden>Preview a project</p>
 <ol>
-${featured
-  .map(
-    ({ p, n }) =>
-      `<li><a href="#${p.id}"><span class="start-no">${roman(n)}</span><span class="start-title">${esc(p.title)}</span><span class="start-line">${esc(p.descriptor)}</span></a></li>`,
-  )
-  .join('\n')}
+${featured.map(({ p, n }) => `<li>
+<button type="button" hidden aria-controls="preview-${p.id}" aria-pressed="${p.id === 'chessbot'}">
+<span class="start-no">${roman(n)}</span> ${esc(p.title)}
+<span class="subject">${esc(subjects[p.id]![0])}</span></button>
+<a href="#${p.id}" aria-label="Read the ${esc(p.title)} case study"><span>${esc(p.title)}</span><span class="read">Read </span>↓</a>
+</li>`).join('')}
 </ol>
 </nav>
+${featured.map(({ p }) => `<figure class="preview" id="preview-${p.id}"${p.id === 'chessbot' ? '' : ' hidden'}>
+${preview(p)}
+<figcaption>${esc(subjects[p.id]![1])} <a href="#${p.id}">Read ${esc(p.title)} ↓</a></figcaption>
+</figure>`).join('')}
+</div>
 </div>
 </header>`
 }
@@ -70,7 +119,7 @@ ${featured
 function zoomImg(a: ImageSpec, sizes: string, cls = ''): string {
   const largest = a.widths[a.widths.length - 1]!
   const big = `${a.src}-${largest}.webp`
-  return `<a class="zoom${cls ? ` ${cls}` : ''}" href="${esc(big)}" aria-label="Enlarge: ${esc(a.alt)}"><img src="${esc(big)}" srcset="${esc(srcset(a.src, a.widths))}" sizes="${esc(sizes)}" width="${a.width}" height="${a.height}" alt="${esc(a.alt)}" loading="lazy" decoding="async"></a>`
+  return `<a class="zoom${cls ? ` ${cls}` : ''}" href="${esc(big)}" aria-label="Enlarge: ${esc(a.alt)}"><img src="${esc(big)}" srcset="${esc(srcset(a.src, a.widths))}" sizes="${esc(sizes)}" width="${a.width}" height="${a.height}" alt="${esc(a.alt)}" loading="${cls === 'cover' ? 'eager' : 'lazy'}" decoding="async"></a>`
 }
 
 /** Shell commands in a document table are set in mono. */
@@ -219,6 +268,11 @@ function work(): string {
 
   return `<section class="work" id="work" aria-labelledby="work-h">
 <h2 id="work-h" class="vh">Case studies</h2>
+<nav class="plate-index" aria-label="Case studies"><div class="wrap">
+<strong>Case studies</strong>
+${featured.map(({ p, n }) => `<a href="#${p.id}"><span>${roman(n)}</span> ${esc(p.title)}</a>`).join('')}
+<a href="#top" aria-label="Back to top">↑</a>
+</div></nav>
 ${featured.map(({ p, n }) => caseStudy(p, n, counter)).join('\n')}
 </section>
 <section class="more" id="more" aria-labelledby="more-h">

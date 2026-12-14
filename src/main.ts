@@ -14,6 +14,30 @@ const usd = (n: number) => {
 }
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII']
 
+function initPreviews() {
+  const inspect = document.querySelector<HTMLButtonElement>('.inspect')!
+  inspect.hidden = false
+  inspect.addEventListener('click', () => {
+    const detail = document.getElementById('opera')!.classList.toggle('detail')
+    inspect.textContent = detail ? 'Show full board' : 'Inspect 6…Nf6'
+  })
+
+  const start = document.querySelector<HTMLElement>('.start')!
+  start.querySelector('p')!.hidden = false
+  for (const group of [start, document.querySelector('.replay')!]) {
+    const buttons = group.querySelectorAll('button')
+    for (const button of buttons) {
+      button.hidden = false
+      button.addEventListener('click', () => {
+        for (const choice of buttons) {
+          choice.setAttribute('aria-pressed', String(choice === button))
+          document.getElementById(choice.getAttribute('aria-controls')!)!.hidden = choice !== button
+        }
+      })
+    }
+  }
+}
+
 /* Filter for the "More work" entries -------------------------------- */
 
 function initFilter() {
@@ -62,6 +86,7 @@ function initFolio() {
   const cur = folio.querySelector<HTMLElement>('.folio-cur')!
   const [prev, next] = [...folio.querySelectorAll<HTMLButtonElement>('.folio-btn')]
   folio.hidden = false
+  const links = document.querySelectorAll('.plate-index a[href]:not([href="#top"])')
   let current = -1
 
   /** The plate covering the reading line, or -1 when no plate is on screen. */
@@ -73,7 +98,13 @@ function initFolio() {
       const r = p.getBoundingClientRect()
       if (r.top <= line && r.bottom > line) idx = i
     })
-    const visible = idx >= 0
+    if (current !== idx) {
+      links.forEach((link, i) => {
+        if (i === idx) link.setAttribute('aria-current', 'location')
+        else link.removeAttribute('aria-current')
+      })
+    }
+    const visible = idx >= links.length
     folio.classList.toggle('on', visible)
     folio.setAttribute('aria-hidden', String(!visible))
     folio.querySelectorAll('button').forEach((b) => (b.tabIndex = visible ? 0 : -1))
@@ -120,7 +151,7 @@ function initFolio() {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
     const t = e.target as HTMLElement
-    if (t.closest('input, textarea, select, [contenteditable], .chart-isonade, dialog')) return
+    if (t.closest('.showcase, input, textarea, select, [contenteditable], .chart-isonade, dialog')) return
     compute()
     if (current < 0) return // only while a plate is actually on screen
     e.preventDefault()
@@ -228,6 +259,7 @@ function initZoom() {
   })
 }
 
+initPreviews()
 initFilter()
 initEntryLinks()
 initFolio()

@@ -28,7 +28,7 @@ Source of truth for values: `src/styles.css` `:root`. Change both together.
   years in the index, shell commands). Not used for labels.
 
 Scale (rem at 16px): 0.8125, 0.9375, 1.0625 (body), 1.3125, 1.6875, 2.5; plate titles
-`clamp(2.25rem, 4.6vw, 4rem)`; the name `clamp(4rem, 14.5vw, 13.5rem)`.
+`clamp(2.25rem, 4.6vw, 4rem)`; the name `clamp(2.75rem, 7.6vw, 7rem)`, growing to 14vw below 600px (capped at 4rem).
 Essay text 1.125rem / 1.62, max 36em. Oldstyle figures in running text, lining tabular
 figures in tables.
 
@@ -38,8 +38,13 @@ accents in headings. Labels are sentence case and as short as they can be.
 ## Layout
 
 12-column grid, 24px gutter, max width 1320px, side margin `clamp(20px, 4vw, 48px)`.
-First screen: name (columns 1–7) beside a two-sentence lede (8–12), then the three
-featured projects in a row directly underneath. Three full case studies follow: plate
+The first screen pairs the name (columns 1–7) with one sentence (8–12). Below it,
+a ruled index selects a preview. On narrow screens the selectors run above the preview.
+ChessBot switches between the full board and a detail of the move analysis. FaultLine
+switches between recorded states. Isonade pairs its optimistic curve with a realistic
+loss. Selection uses pencil ink and an underline and changes instantly.
+
+Three full case studies follow with the plate
 numeral in columns 1–3, title, plain-language descriptor and result in 4–12, artifacts
 (wide screenshots and the Isonade chart span the full width; diffs, tables and small
 screenshots sit in 4–12 or 4–8), then marginalia (1–3), project-specific sections (4–9)
@@ -77,7 +82,8 @@ and functional.
 - **Entry filter**: text toggles with `aria-pressed` and an underline for the active one;
   result count announced politely. Hidden without JavaScript, since it would be inert.
 - **Plate turning**: ← and → turn plates only while a plate covers the reading line (not
-  while the chart or a dialog has focus, and never from About or Contact). The folio is
+  while the chart or a dialog has focus, and never from About or Contact). A sticky index follows the three case studies and marks the
+  current one. For shorter entries the folio is
   a quiet label in the left margin column, shown only at 1100px and wider so it can't
   cover an artifact.
 - **Enlarge**: every screenshot is a link to its full-size file; with JavaScript it opens
