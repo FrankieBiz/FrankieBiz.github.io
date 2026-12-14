@@ -259,8 +259,7 @@ a {
   border-block-end: 1px solid var(--rule);
 }
 
-.start button,
-.replay button {
+.start button {
   background: none;
   color: inherit;
   border: 0;
@@ -312,8 +311,7 @@ a {
 }
 
 .start [aria-pressed=true] .start-no,
-.plate-index [aria-current],
-.replay [aria-pressed=true] {
+.plate-index [aria-current] {
   text-decoration: underline;
   text-underline-offset: 0.2em;
   text-decoration-thickness: 2px;
@@ -362,52 +360,456 @@ a {
   width: 100%;
 }
 
-.replay,
-.simulation {
-  aspect-ratio: 8 / 5;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: var(--s-6);
-  gap: var(--s-4);
+/* BuggyShop checkout ------------------------------------------------ */
+.shop, .market {
   font-size: var(--t-s);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
 }
 
-.replay {
+:is(.shop, .market) button {
+  cursor: pointer;
+  min-height: 44px;
+  font: inherit;
+  color: inherit;
+  border: 0;
+  padding: var(--s-2);
+  background: none;
+  touch-action: manipulation;
+  text-underline-offset: 0.2em;
+}
+
+.shop {
+  display: grid;
+  grid-template-columns: 41% 59%;
   background: var(--ink);
   color: var(--paper);
+  align-items: center;
+  min-height: 30rem;
 }
 
-.replay button {
-  padding: var(--s-3) var(--s-4);
-  font: inherit;
-  border: 1px solid var(--rule);
+.receipt {
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+  margin: var(--s-5) 0 var(--s-5) var(--s-5);
+  padding: var(--s-5);
+}
+
+.receipt::before, .receipt::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  height: var(--s-2);
+  background: linear-gradient(45deg, var(--paper) 51%, transparent 51%) 0 0 / var(--s-4) 100%,
+    linear-gradient(-45deg, var(--paper) 51%, transparent 51%) 0 0 / var(--s-4) 100%;
+}
+
+.receipt::before { bottom: 100%; }
+.receipt::after { top: 100%; transform: rotate(180deg); }
+
+.receipt strong {
+  display: block;
+  text-align: center;
+  font: 760 var(--t-xl) var(--f-display);
+  padding-bottom: var(--s-4);
+  border-bottom: 1px dashed;
+}
+
+.receipt p, .shop-head, .patch li, .quote, .time, .axis {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.receipt p {
+  margin-top: var(--s-3);
+}
+
+.receipt span, .response, .patch li span, .filename, .patch code {
+  font: var(--t-s)/1.5 var(--f-mono);
+}
+
+.shop .coupon {
+  background: var(--pencil);
+  color: var(--paper);
+  width: 100%;
+  margin-block: var(--s-4);
+  font-weight: 600;
+  border-radius: var(--r-ctl);
+}
+
+.totals {
+  border-top: 1px dashed;
+}
+
+.totals p:last-child, .totals [data-actual] {
+  font-size: var(--t-l);
+  font-weight: 500;
+}
+
+.receipt .response {
+  display: block;
+  text-align: center;
+  font-size: var(--t-xs);
+  border-block: 2px solid;
+  padding-block: var(--s-2);
+}
+
+.inspector {
+  padding: var(--s-5);
+  min-width: 0;
+}
+
+.shop-head {
+  align-items: center;
+  margin-bottom: var(--s-3);
+}
+
+.inspector strong, .quote strong {
+  font: 720 var(--t-l)/1.25 var(--f-display);
+}
+
+.inspector button {
   outline-color: var(--paper);
 }
 
-.replay [aria-pressed=true] {
+.shop .reset {
+  text-decoration: underline;
+}
+
+.versions {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr 0.75fr;
+  border: 1px solid var(--rule);
+}
+
+.versions button + button {
+  border-left: 1px solid var(--rule);
+}
+
+.versions [aria-pressed=true] {
   background: var(--paper);
   color: var(--ink);
+  font-weight: 600;
 }
 
-.replay code {
+.filename {
+  margin-block: var(--s-4) var(--s-2);
+  color: var(--rule);
+}
+
+.patch code {
   display: block;
-  font: var(--t-l)/1.6 var(--f-mono);
+  min-height: calc(7.5em + var(--s-6));
+  padding-bottom: var(--s-4);
   overflow-wrap: anywhere;
-  margin-block: var(--s-5);
 }
 
-.simulation {
+.patch mark, .patch del {
+  display: block;
+  text-wrap: balance;
+  padding: var(--s-1) var(--s-2);
+  margin-inline: calc(-1 * var(--s-2));
+}
+
+.patch del {
+  color: var(--rule);
+}
+
+.patch mark {
+  color: var(--paper);
+  background: var(--pencil);
+}
+
+.patch ins {
+  color: var(--ink);
+  background: var(--paper);
+  text-decoration: none;
+}
+
+.patch strong + p {
+  margin-top: var(--s-2);
+  min-height: 2lh;
+}
+
+.patch ul {
+  margin-top: var(--s-3);
+}
+
+.patch li {
+  border-top: 1px solid var(--ink-2);
+  padding-block: var(--s-1);
+}
+
+.patch .failed {
+  background: var(--paper);
+  color: var(--ink);
+  padding-inline: var(--s-2);
+  margin-inline: calc(-1 * var(--s-2));
+}
+
+.provenance {
+  font-size: var(--t-xs);
+  margin-top: var(--s-2);
+  color: var(--ink-2);
+}
+
+/* Isonade simulation ------------------------------------------------ */
+.market {
   background: var(--paper-2);
+  padding: var(--s-4) var(--s-5);
 }
 
-.simulation strong {
-  font: 720 var(--t-2xl) var(--f-display);
+.quote {
+  align-items: center;
+  margin-bottom: var(--s-2);
 }
 
-.simulation svg {
-  width: 100%;
+.quote div:last-child {
+  text-align: right;
+}
+
+.quote .pnl {
+  font: 500 var(--t-xl)/1.2 var(--f-mono);
   color: var(--pencil);
+}
+
+.timeline {
+  --plot-height: clamp(10rem, 13vw, 12rem);
+  position: relative;
+  margin-inline: var(--s-7) var(--s-3);
+}
+
+.plot {
+  display: block;
+  width: 100%;
+  height: var(--plot-height);
+  overflow: visible;
+  cursor: crosshair;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+
+.plot :is(path, polyline), .results path {
+  stroke: var(--rule);
+  vector-effect: non-scaling-stroke;
+  fill: none;
+}
+
+.plot polygon {
+  fill: var(--pencil);
+  opacity: 0.12;
+}
+
+.plot polyline {
+  stroke: var(--pencil);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.plot .zero, .results path, .plot line {
+  stroke: var(--ink);
+}
+
+.plot line {
+  stroke-dasharray: 4 3;
+}
+
+.plot circle {
+  fill: var(--pencil);
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+
+.ticks, .axis, .time span, .results span {
+  font: var(--t-xs)/1.4 var(--f-mono);
+}
+
+.ticks {
+  position: absolute;
+  right: calc(100% + var(--s-2));
+  height: var(--plot-height);
+  display: grid;
+  grid-template-rows: repeat(5, 1fr);
+  align-items: end;
+  text-align: right;
+}
+
+.ticks span {
+  transform: translateY(50%);
+}
+
+.timeline input {
+  display: block;
+  width: calc(100% + var(--s-4));
+  margin: calc(-1 * var(--s-3)) calc(-1 * var(--s-2)) 0;
+  position: relative;
+  height: 44px;
+  cursor: ew-resize;
+  appearance: none;
+  background: transparent;
+  accent-color: var(--pencil);
+}
+
+.timeline input::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--ink-2);
+}
+
+.timeline input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--s-4);
+  height: var(--s-5);
+  margin-top: calc(1px - var(--s-3));
+  border-radius: var(--r-ctl);
+  background: var(--pencil);
+}
+
+.timeline input::-moz-range-track {
+  background: var(--ink-2);
+  height: 2px;
+}
+
+.timeline input::-moz-range-thumb {
+  background: var(--pencil);
+  border: 0;
+  width: var(--s-4);
+  height: var(--s-5);
+  border-radius: var(--r-ctl);
+}
+
+.timeline input:focus-visible {
+  outline-offset: 0;
+}
+
+.axis {
+  color: var(--ink-2);
+}
+
+.time, .results p {
+  font-weight: 600;
+  padding-block: var(--s-2);
+}
+
+.time label { cursor: pointer; }
+.time span, .results span { font-size: var(--t-s); }
+
+.results p {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.results .swing {
+  color: var(--pencil);
+  font-weight: 500;
+}
+
+.results {
+  border-top: 1px solid;
+}
+
+.market .results button {
+  display: grid;
+  grid-template-columns: 7em 1fr 6em;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  padding-block: 0;
+}
+
+.results [aria-pressed=true] {
+  background: var(--paper);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.results span {
+  text-align: right;
+  font-weight: 500;
+}
+
+.results svg {
+  width: 100%;
+  height: 44px;
+}
+
+.gain { fill: var(--pencil); }
+.loss { fill: var(--ink); }
+
+.setting {
+  padding-top: var(--s-2);
+  min-height: calc(1lh + var(--s-2));
+}
+
+@media (hover: hover) {
+  :is(.market, .shop) button:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+}
+
+@media (max-width: 1050px) {
+  .receipt { margin-left: var(--s-4); padding: var(--s-4); }
+  .receipt strong { font-size: var(--t-l); }
+  .totals p:last-child, .totals [data-actual] { font-size: var(--t-m); }
+  .inspector { padding: var(--s-4); }
+  .receipt .response { text-wrap: balance; }
+  .patch code, .patch li span { font-size: var(--t-xs); }
+}
+
+@media (max-width: 639px) {
+  .shop, .market { font-size: var(--t-xs); }
+  .shop { grid-template-columns: minmax(0, 1fr); }
+  .receipt {
+    margin: var(--s-5) var(--s-4) 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--s-4);
+    padding: var(--s-3);
+  }
+  .receipt strong {
+    grid-column: 1 / -1;
+    font-size: var(--t-l);
+    padding-bottom: var(--s-2);
+  }
+  .receipt p, .shop .coupon { margin-block: var(--s-2) 0; }
+  .receipt > p { grid-column: 1; }
+  .receipt span { font-size: var(--t-xs); white-space: nowrap; }
+  .shop .coupon { grid-column: 2; grid-row: 2 / 4; }
+  .totals {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-column: 1 / -1;
+    margin-top: var(--s-3);
+    gap: var(--s-4);
+  }
+  .totals p:last-child, .totals [data-actual] { font-size: var(--t-xs); font-weight: 600; }
+  .receipt .response { grid-column: 1 / -1; padding-block: var(--s-1); }
+  .shop-head { margin: 0; }
+  .patch strong + p { min-height: 3lh; }
+  .filename { margin-block: var(--s-3) var(--s-1); }
+  .market { padding: var(--s-3); }
+  .time, .results p { padding-block: var(--s-1); }
+  .market .results button { grid-template-columns: 6em 1fr 5.5em; }
+  .quote strong { font-size: var(--t-m); }
+  .quote .pnl { font-size: var(--t-l); }
+  .setting { min-height: calc(2lh + var(--s-2)); }
+}
+
+@media (max-width: 374px) {
+  .receipt { margin-inline: var(--s-2); }
+  .receipt, .totals { column-gap: var(--s-2); }
+  .receipt { grid-template-columns: 1.1fr 1fr; }
+  .receipt p { gap: var(--s-1); }
+  .shop .coupon { padding-inline: var(--s-1); }
+  .receipt { padding-inline: var(--s-2); }
+  .inspector { padding-inline: var(--s-3); }
+  .inspector strong { font-size: var(--t-m); }
+  .versions button { padding-inline: var(--s-1); }
+  .time span, .results .swing { font-size: var(--t-xs); }
 }
 
 .plate-index {
@@ -456,9 +858,6 @@ a {
   .inspect:hover, .start button:hover, .start a:hover, .plate-index a:hover {
     color: var(--pencil);
     background: var(--paper-2);
-  }
-  .replay button:hover {
-    text-decoration: underline;
   }
 }
 
@@ -1813,15 +2212,6 @@ a {
     margin-top: var(--s-3);
     font-size: var(--t-m);
     line-height: 1.45;
-  }
-  .replay, .simulation {
-    padding: var(--s-4);
-    gap: var(--s-2);
-    font-size: var(--t-xs);
-  }
-  .replay code {
-    font-size: var(--t-s);
-    margin-block: var(--s-3);
   }
   .plate-index strong, .plate-index span, .start-no {
     display: none;

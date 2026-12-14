@@ -4,14 +4,13 @@ import '@fontsource-variable/libre-franklin/wght.css'
 import '@fontsource/ibm-plex-mono/400.css'
 import '@fontsource/ibm-plex-mono/500.css'
 import './styles.css'
+import { checkout, elapsed, versions } from './previews.ts'
+import { usd as dollars } from './render/util.ts'
 
 // Everything below is enhancement: the page is complete, static HTML without it.
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-const usd = (n: number) => {
-  const abs = Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-  return n < 0 ? `−$${abs}` : `${n > 0 ? '+' : ''}$${abs}`
-}
+const usd = (n: number) => dollars(n, { sign: true, digits: 2 })
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII']
 
 function initPreviews() {
@@ -24,18 +23,110 @@ function initPreviews() {
 
   const start = document.querySelector<HTMLElement>('.start')!
   start.querySelector('p')!.hidden = false
-  for (const group of [start, document.querySelector('.replay')!]) {
-    const buttons = group.querySelectorAll('button')
-    for (const button of buttons) {
-      button.hidden = false
-      button.addEventListener('click', () => {
-        for (const choice of buttons) {
-          choice.setAttribute('aria-pressed', String(choice === button))
-          document.getElementById(choice.getAttribute('aria-controls')!)!.hidden = choice !== button
-        }
-      })
-    }
+  const buttons = start.querySelectorAll('button')
+  for (const button of buttons) {
+    button.hidden = false
+    button.addEventListener('click', () => {
+      for (const choice of buttons) {
+        choice.setAttribute('aria-pressed', String(choice === button))
+        document.getElementById(choice.getAttribute('aria-controls')!)!.hidden = choice !== button
+      }
+    })
   }
+  initShop()
+  initReplay()
+}
+
+function initShop() {
+  const shop = document.querySelector('.shop')!
+  const choices = shop.querySelectorAll('.versions button')
+  const patches = shop.querySelectorAll<HTMLElement>('.patch')
+  const toggle = shop.querySelector('button.coupon')!
+  const price = (cents: number) => dollars(cents / 100, { digits: 2 })
+  let current = 0
+  let coupon = false
+
+  function update() {
+    const version = versions[current]!
+    const { discount, actual, expected, status, passed } = checkout(version, coupon)
+    choices.forEach((button, i) => {
+      button.setAttribute('aria-pressed', String(i === current))
+      patches[i]!.hidden = i !== current
+    })
+    toggle.textContent = coupon ? 'Remove TENOFF' : 'Apply TENOFF'
+    shop.querySelector('[data-discount]')!.textContent = discount === null ? '—' : price(-discount)
+    shop.querySelector('[data-expected]')!.textContent = price(expected)
+    const total = actual === null ? 'No total' : price(actual)
+    shop.querySelector('[data-actual]')!.textContent = total
+    const result = passed ? 'Total correct' : actual === null ? 'Checkout failed' : 'Wrong total'
+    shop.querySelector('.response')!.textContent = `HTTP ${status} · ${result}`
+    shop.querySelector('[role=status]')!.textContent =
+      `${version}, ${coupon ? 'TENOFF' : 'no coupon'}. ${result}. Expected ${price(expected)}. Actual ${total}. ${patches[current]!.querySelector('strong')!.textContent}.`
+  }
+  choices.forEach((button, i) => button.addEventListener('click', () => {
+    current = i
+    update()
+  }))
+  toggle.addEventListener('click', () => {
+    coupon = !coupon
+    update()
+  })
+  shop.querySelector('.reset')!.addEventListener('click', () => {
+    current = 0
+    coupon = false
+    update()
+  })
+  update()
+}
+
+function initReplay() {
+  const market = document.querySelector('.market')!
+  const input = market.querySelector('input')!
+  const plot = market.querySelector<SVGSVGElement>('.plot')!
+  const points = plot.querySelector('polyline')!.points
+  const line = plot.querySelector('line')!
+  const dot = plot.querySelector('circle')!
+  const frame = plot.querySelector('svg')!.viewBox.baseVal
+  const time = market.querySelector('.time span')!
+  const pnl = market.querySelector('.pnl')!
+  const show = () => {
+    const i = input.valueAsNumber
+    const { x, y } = points.getItem(i)
+    const label = elapsed(x)
+    const amount = usd(y)
+    line.setAttribute('x1', `${x}%`)
+    line.setAttribute('x2', `${x}%`)
+    dot.setAttribute('cx', `${x}%`)
+    dot.setAttribute('cy', `${100 * (-y - frame.y) / frame.height}%`)
+    time.textContent = label
+    pnl.textContent = amount
+    input.setAttribute('aria-valuetext', `${label}, P&L ${amount}`)
+  }
+  input.addEventListener('input', show)
+  const scrub = (e: PointerEvent) => {
+    const rect = plot.getBoundingClientRect()
+    input.valueAsNumber = Math.round((e.clientX - rect.left) / rect.width * (points.length - 1))
+    show()
+  }
+  plot.addEventListener('pointerdown', (e) => {
+    if (!e.isPrimary || e.button !== 0) return
+    plot.setPointerCapture(e.pointerId)
+    input.focus({ preventScroll: true })
+    scrub(e)
+  })
+  plot.addEventListener('pointermove', (e) => {
+    if (plot.hasPointerCapture(e.pointerId)) scrub(e)
+  })
+  show()
+  const rows = market.querySelectorAll<HTMLButtonElement>('.results button')
+  const select = (row: HTMLButtonElement) => {
+    rows.forEach((button) => button.setAttribute('aria-pressed', String(button === row)))
+    market.querySelector('.swing')!.textContent = row.dataset.swing!
+    market.querySelector('.setting .vh')!.textContent = row.dataset.swing + '. '
+    market.querySelector('.setting span:last-child')!.textContent = row.dataset.detail!
+  }
+  rows.forEach((row) => row.addEventListener('click', () => select(row)))
+  select(market.querySelector('.results [aria-pressed=true]')!)
 }
 
 /* Filter for the "More work" entries -------------------------------- */

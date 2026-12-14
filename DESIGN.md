@@ -16,7 +16,7 @@ Source of truth for values: `src/styles.css` `:root`. Change both together.
 | `--paper-2` | `#e2e0d6` | Mats behind screenshots, row hover. |
 | `--ink` | `#1a1b18` | Text, rules, chart baselines. 14.8:1 on paper. |
 | `--ink-2` | `#4e4f49` | Secondary text, captions, ticks. 7.0:1 on paper, 6.2:1 on the mat. |
-| `--rule` | `#bdbbb1` | Hairlines and leaders only, never text. |
+| `--rule` | `#bdbbb1` | Hairlines and leaders on paper. On solid ink, also used for the filename and removed code in the patch inspector. |
 | `--pencil` | `#2340c4` | Margin notes, the model line in charts, human steps, focus ring. 6.9:1 on paper. |
 
 ## Type
@@ -40,9 +40,22 @@ accents in headings. Labels are sentence case and as short as they can be.
 12-column grid, 24px gutter, max width 1320px, side margin `clamp(20px, 4vw, 48px)`.
 The first screen pairs the name (columns 1–7) with one sentence (8–12). Below it,
 a ruled index selects a preview. On narrow screens the selectors run above the preview.
-ChessBot switches between the full board and a detail of the move analysis. FaultLine
-switches between recorded states. Isonade pairs its optimistic curve with a realistic
-loss. Selection uses pencil ink and an underline and changes instantly.
+ChessBot opens on the full board and switches to a detail of the move analysis.
+The other previews share its footprint where space allows, with room to grow on phones.
+
+- **FaultLine** pairs a torn paper receipt with an ink patch inspector. The coupon
+  changes the receipt. Selecting a patch reprices it and checks both coupon cases.
+  Use pencil for the primary action and changed code. Label the local example
+  separately from the assertion count in the recorded repair.
+- **Isonade** uses the pencil line for the optimistic simulation. A range input and
+  crosshair select the same sample. The source has sample positions without individual
+  timestamps, so intermediate times are marked approximate within the three-day
+  window. Only the final results share a comparison axis,
+  with ink losses left of zero and pencil gains right. Selected rows explain the
+  settings without changing the path or time.
+
+Use existing type, spacing and focus tokens. Keep controls at least 44px tall.
+Changes are instant, including under reduced motion. No autoplay or forced scrolling.
 
 Three full case studies follow with the plate
 numeral in columns 1–3, title, plain-language descriptor and result in 4–12, artifacts
