@@ -22,7 +22,7 @@ export const site = {
   },
   about: [
     'My first trading bot, in December 2025, scored news headlines for sentiment and turned them into signals for Exxon stock. The market projects above came after it.',
-    'I also build iOS apps, mostly for lifting, and tools for working with AI coding agents. I co-founded Beyond Limits Care Foundation, which runs farm and equine therapy programs for children with special needs. In the winter I ski.',
+    'I also build iOS apps, mostly for lifting, and tools for working with AI coding agents. I co-founded Beyond Limits Care Foundation, which is planning free farm and equine therapy for children with special needs. In the winter I ski.',
   ],
   /** Working habits, each tied to the file that shows it. */
   habits: [

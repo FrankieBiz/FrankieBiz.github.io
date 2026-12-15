@@ -13,11 +13,11 @@ export const groups: Group[] = [
 export const PINS: Record<string, string> = {
   Faultline: 'd55094c099935fc4751cce0df105580164c76c31',
   'HFT-Crypto-Experiment': '4733876a8cde46fcd55a8a3b1798803c65733e66',
-  ChessBot: '358fd6bcc935fa31c4c132c8b1681ea1cea81bfe',
-  hardset: 'b87ec514e6c37b756e8a28987c1de5d199c6aef7',
+  ChessBot: '157fd4018fbb49fdad1b9aed52c32b139e63e2b9',
+  hardset: '37b2673c271d0facb2bac277cd880fa189b071da',
   WHSDSC_2026: 'a816d4f788a81142cbd3b5f04bc4e359eea51176',
   'gridiron-gm': '1539b388bc462b3c348b98c55e35764e2ac3a936',
-  'beyondlimitscarefoundation.org': 'b474b2c23d36511e7c2843e98c5f8af2040915aa',
+  'beyondlimitscarefoundation.org': '57ef949ed9262a1526195072092f1634b48060b4',
 }
 
 const gh = (repo: string) => `https://github.com/FrankieBiz/${repo}`
@@ -192,7 +192,7 @@ export const projects: Project[] = [
       { repo: 'ChessBot', path: 'docs/benchmarks.md', note: 'Benchmarks and how to reproduce them' },
       { repo: 'ChessBot', path: 'README.md', note: 'Features and privacy' },
     ],
-    note: 'Grade agreement was measured on the v3.8.0 grade scale. The current release is v3.8.2.',
+    note: 'Grade agreement was measured on the v3.8.0 grade scale. The current release is v3.12.0.',
     artifacts: [
       {
         kind: 'image',
@@ -227,7 +227,7 @@ export const projects: Project[] = [
       {
         head: 'Choices in the code',
         paras: [
-          'The coach names a tactic only when Stockfish’s line actually wins material or mates. The review button appears only after a Chess.com game is over, so the extension can’t run during live play. AI explanations are off until you add your own key.',
+          'The coach names a tactic only when Stockfish’s line actually wins material or mates. The review button appears only after a Chess.com game is over and isn’t offered during a live game. AI explanations are off until you add your own key.',
         ],
       },
     ],
@@ -495,15 +495,19 @@ export const projects: Project[] = [
   {
     id: 'beyond-limits',
     title: 'Beyond Limits Care Foundation',
-    descriptor: 'A nonprofit offering farm and equine therapy to children with special needs',
+    descriptor: 'A nonprofit planning free farm and equine therapy for children with special needs',
     group: 'nonprofit',
     year: '2025',
-    result: 'A 501(c)(3) running programs with The Village Farm. I co-founded it and built its website.',
-    stack: ['HTML', 'CSS', 'GitHub Pages'],
+    result:
+      'A registered 501(c)(3) planning free therapy sessions at The Village Farm. The first school cohort has no dates yet. I co-founded it and built its website.',
+    stack: ['HTML', 'CSS', 'JavaScript', 'Apache'],
     repo: gh('beyondlimitscarefoundation.org'),
     isPrivate: false,
     extraLinks: [{ label: 'Website', href: 'https://beyondlimitscarefoundation.org' }],
-    evidence: [{ repo: 'beyondlimitscarefoundation.org', path: 'index.html', note: 'Programs and founders' }],
+    evidence: [
+      { repo: 'beyondlimitscarefoundation.org', path: 'index.html', note: 'Plans, funding and founders' },
+      { repo: 'beyondlimitscarefoundation.org', path: '.htaccess', note: 'Apache configuration' },
+    ],
     artifacts: [
       {
         kind: 'image',
@@ -512,18 +516,18 @@ export const projects: Project[] = [
         widths: [640, 1280],
         width: 1280,
         height: 800,
-        alt: 'The Beyond Limits Care Foundation homepage, introducing a 501(c)(3) nonprofit that brings sensory therapy to children with special needs.',
-        caption: 'The homepage, rendered from the index.html in its public repository.',
+        alt: 'The Beyond Limits Care Foundation homepage: a horse behind the heading “Free equine and sensory therapy for children with special needs”, a line saying free sessions are being planned at The Village Farm, and the registered 501(c)(3) status.',
+        caption: 'The homepage, rendered from the site files at the pinned commit of its public repository.',
       },
     ],
     sections: [
       {
         head: 'Programs',
-        paras: ['Therapeutic riding and hands-on time with goats, sheep, ducks and bunnies at The Village Farm, funded through local donors, schools and organizations.'],
+        paras: ['The plan is therapeutic riding and hands-on time with goats, sheep, ducks and bunnies at The Village Farm, free to families and funded through private donations, grants and business partnerships.'],
       },
       {
         head: 'My part',
-        paras: ['Co-founder. I built and deployed the website: a single HTML file on GitHub Pages covering the programs, partnerships and donations.'],
+        paras: ['Co-founder. I built and deployed the website: a multi-page site served by Apache, with pages for the programs, financials, contact and donations.'],
       },
     ],
   },
