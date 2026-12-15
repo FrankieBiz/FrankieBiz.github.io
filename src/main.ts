@@ -4,13 +4,12 @@ import '@fontsource-variable/libre-franklin/wght.css'
 import '@fontsource/ibm-plex-mono/400.css'
 import '@fontsource/ibm-plex-mono/500.css'
 import './styles.css'
-import { checkout, elapsed, versions } from './previews.ts'
+import { checkout, versions } from './previews.ts'
 import { usd as dollars } from './render/util.ts'
 
 // Everything below is enhancement: the page is complete, static HTML without it.
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-const usd = (n: number) => dollars(n, { sign: true, digits: 2 })
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII']
 
 function initPreviews() {
@@ -34,7 +33,6 @@ function initPreviews() {
     })
   }
   initShop()
-  initReplay()
 }
 
 function initShop() {
@@ -77,56 +75,6 @@ function initShop() {
     update()
   })
   update()
-}
-
-function initReplay() {
-  const market = document.querySelector('.market')!
-  const input = market.querySelector('input')!
-  const plot = market.querySelector<SVGSVGElement>('.plot')!
-  const points = plot.querySelector('polyline')!.points
-  const line = plot.querySelector('line')!
-  const dot = plot.querySelector('circle')!
-  const frame = plot.querySelector('svg')!.viewBox.baseVal
-  const time = market.querySelector('.time span')!
-  const pnl = market.querySelector('.pnl')!
-  const show = () => {
-    const i = input.valueAsNumber
-    const { x, y } = points.getItem(i)
-    const label = elapsed(x)
-    const amount = usd(y)
-    line.setAttribute('x1', `${x}%`)
-    line.setAttribute('x2', `${x}%`)
-    dot.setAttribute('cx', `${x}%`)
-    dot.setAttribute('cy', `${100 * (-y - frame.y) / frame.height}%`)
-    time.textContent = label
-    pnl.textContent = amount
-    input.setAttribute('aria-valuetext', `${label}, P&L ${amount}`)
-  }
-  input.addEventListener('input', show)
-  const scrub = (e: PointerEvent) => {
-    const rect = plot.getBoundingClientRect()
-    input.valueAsNumber = Math.round((e.clientX - rect.left) / rect.width * (points.length - 1))
-    show()
-  }
-  plot.addEventListener('pointerdown', (e) => {
-    if (!e.isPrimary || e.button !== 0) return
-    plot.setPointerCapture(e.pointerId)
-    input.focus({ preventScroll: true })
-    scrub(e)
-  })
-  plot.addEventListener('pointermove', (e) => {
-    if (plot.hasPointerCapture(e.pointerId)) scrub(e)
-  })
-  show()
-  const rows = market.querySelectorAll<HTMLButtonElement>('.results button')
-  const select = (row: HTMLButtonElement) => {
-    rows.forEach((button) => button.setAttribute('aria-pressed', String(button === row)))
-    market.querySelector('.swing')!.textContent = row.dataset.swing!
-    market.querySelector('.setting .vh')!.textContent = row.dataset.swing + '. '
-    market.querySelector('.setting span:last-child')!.textContent = row.dataset.detail!
-  }
-  rows.forEach((row) => row.addEventListener('click', () => select(row)))
-  select(market.querySelector('.results [aria-pressed=true]')!)
 }
 
 /* Filter for the "More work" entries -------------------------------- */
@@ -242,86 +190,12 @@ function initFolio() {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
     const t = e.target as HTMLElement
-    if (t.closest('.showcase, input, textarea, select, [contenteditable], .chart-isonade, dialog')) return
+    if (t.closest('.showcase, input, textarea, select, [contenteditable], dialog')) return
     compute()
     if (current < 0) return // only while a plate is actually on screen
     e.preventDefault()
     go(e.key === 'ArrowRight' ? 1 : -1)
   })
-}
-
-/* Isonade chart: wipe in once, then scrub by pointer or keyboard ----- */
-
-interface ChartData {
-  hours: number
-  series: { key: string; label: string; points: number[] }[]
-}
-
-function initChart() {
-  const chart = document.querySelector<HTMLElement>('.chart-isonade')
-  const json = chart?.querySelector('.chart-data')?.textContent
-  if (!chart || !json) return
-  const data = JSON.parse(json) as ChartData
-  const svgs = [...chart.querySelectorAll<SVGSVGElement>('svg')]
-  const readout = chart.querySelector<HTMLElement>('.scrub-readout')!
-  const n = data.series[0]!.points.length
-  const geom = (svg: SVGSVGElement) => ({ l: Number(svg.dataset.l), pw: Number(svg.dataset.pw), vw: Number(svg.dataset.vw) })
-  const visibleSvg = () => svgs.find((s) => s.getBoundingClientRect().width > 0) ?? svgs[0]!
-  let hour = -1
-
-  chart.tabIndex = 0
-  chart.setAttribute('role', 'group')
-  chart.setAttribute('aria-label', 'Profit and loss chart. Use the left and right arrow keys to read every strategy’s simulated result by hour.')
-
-  const show = (h: number) => {
-    hour = Math.max(0, Math.min(data.hours, h))
-    const i = Math.round((hour / data.hours) * (n - 1))
-    for (const svg of svgs) {
-      const g = geom(svg)
-      const scrub = svg.querySelector<SVGGElement>('.scrub')!
-      scrub.removeAttribute('hidden')
-      scrub.setAttribute('transform', `translate(${(g.l + (hour / data.hours) * g.pw).toFixed(1)} 0)`)
-    }
-    readout.hidden = false
-    const parts: (string | HTMLElement)[] = [`Hour ${Math.round(hour)}. `]
-    data.series.forEach((s, k) => {
-      const span = document.createElement('span')
-      if (s.key === 'hawkes_hybrid_ml') span.className = 'm'
-      span.textContent = `${s.label} ${usd(s.points[i]!)}`
-      parts.push(span, k === data.series.length - 1 ? '.' : '. ')
-    })
-    readout.replaceChildren(...parts)
-  }
-
-  chart.addEventListener('pointermove', (e) => {
-    const svg = visibleSvg()
-    const g = geom(svg)
-    const r = svg.getBoundingClientRect()
-    const vx = ((e.clientX - r.left) / r.width) * g.vw
-    show(((vx - g.l) / g.pw) * data.hours)
-  })
-  chart.addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return
-    e.preventDefault()
-    e.stopPropagation()
-    const step = e.shiftKey ? 6 : 1
-    if (e.key === 'Home') return show(0)
-    if (e.key === 'End') return show(data.hours)
-    show((hour < 0 ? 0 : Math.round(hour)) + (e.key === 'ArrowRight' ? step : -step))
-  })
-
-  // One orchestrated moment: a paper wipe uncovers the chart left to right.
-  if (reducedMotion.matches || !('IntersectionObserver' in window)) return
-  chart.classList.add('wipe-armed')
-  const io = new IntersectionObserver(
-    (entries) => {
-      if (!entries.some((e) => e.isIntersecting)) return
-      io.disconnect()
-      requestAnimationFrame(() => requestAnimationFrame(() => chart.classList.add('drawn')))
-    },
-    { threshold: 0.4 },
-  )
-  io.observe(chart)
 }
 
 /* Click to enlarge -------------------------------------------------- */
@@ -354,5 +228,4 @@ initPreviews()
 initFilter()
 initEntryLinks()
 initFolio()
-initChart()
 initZoom()

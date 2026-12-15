@@ -1,6 +1,5 @@
 import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import isonade from '../src/data/isonade-ethusdc.json' with { type: 'json' }
 import whsdsc from '../src/data/whsdsc-power.json' with { type: 'json' }
 import { groups, PINS, projects, shelf } from '../src/content/projects.ts'
 import { site } from '../src/content/site.ts'
@@ -14,7 +13,18 @@ describe('catalogue content', () => {
     expect(projects.length).toBeGreaterThanOrEqual(8)
     expect(projects.length).toBeLessThanOrEqual(12)
     expect(new Set(projects.map((p) => p.id)).size).toBe(projects.length)
-    expect(projects.filter((p) => p.featured).map((p) => p.id)).toEqual(['faultline', 'isonade', 'chessbot'])
+    expect(projects.filter((p) => p.featured).map((p) => p.id)).toEqual(['hardset', 'faultline', 'chessbot'])
+  })
+
+  it('leads with Hardset and keeps its device caveat', () => {
+    expect(projects[0]!.id).toBe('hardset')
+    const h = text(projects[0]!)
+    expect(h).toContain('746 engine and storage tests pass on Linux')
+    expect(h).toContain('it hasn’t run on a physical iPhone yet')
+  })
+
+  it('no longer lists Isonade anywhere in the copy', () => {
+    expect(allCopy().toLowerCase()).not.toContain('isonade')
   })
 
   it('never links a private repository', () => {
@@ -31,6 +41,12 @@ describe('catalogue content', () => {
   it('pins every public evidence file to a full commit', () => {
     const evidence = [...projects.flatMap((p) => p.evidence), ...site.habits.map((h) => h.evidence)]
     for (const e of evidence.filter((e) => !e.private)) expect(PINS[e.repo], e.repo).toMatch(/^[0-9a-f]{40}$/)
+  })
+
+  it('pins only repositories that public evidence still cites', () => {
+    const evidence = [...projects.flatMap((p) => p.evidence), ...site.habits.map((h) => h.evidence)]
+    const cited = new Set(evidence.filter((e) => !e.private).map((e) => e.repo))
+    expect(Object.keys(PINS).sort()).toEqual([...cited].sort())
   })
 
   it('gives every project a plain-language descriptor, evidence and its own section headings', () => {
@@ -91,23 +107,6 @@ describe('catalogue content', () => {
   it('says co-founded for the foundation and names the ChessBot benchmark version', () => {
     expect(text(projects.find((p) => p.id === 'beyond-limits')!)).toMatch(/co-founded/i)
     expect(text(projects.find((p) => p.id === 'chessbot')!)).toContain('v3.8.0')
-  })
-
-  it('quotes the Isonade numbers exactly as the data file has them, next to the realistic-fill table', () => {
-    const iso = projects.find((p) => p.id === 'isonade')!
-    const model = isonade.series.find((s) => s.key === 'hawkes_hybrid_ml')!
-    const naive = isonade.series.find((s) => s.key === 'naive_mm')!
-    expect(text(iso)).toContain(`+$${model.netPnlUsd}`)
-    expect(text(iso)).toContain(`$${Math.abs(naive.netPnlUsd).toLocaleString('en-US')}`)
-    expect(iso.artifacts.map((a) => a.kind)).toEqual(['chart', 'table'])
-  })
-
-  it('plots P&L whose end point equals each strategy’s reported net result', () => {
-    for (const s of isonade.series) {
-      expect(s.points.at(-1)).toBeCloseTo(s.netPnlUsd, 2)
-      expect(Math.abs(s.points[0]!)).toBeLessThan(20)
-    }
-    expect(isonade.source.commit).toMatch(/^[0-9a-f]{40}$/)
   })
 
   it('keeps the WHSDSC rankings complete and in order', () => {

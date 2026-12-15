@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { kalshiFeeCents, spreadLabels } from '../src/render/charts.ts'
+import { kalshiFeeCents } from '../src/render/charts.ts'
 import { renderBody } from '../src/render/page.ts'
 import { roman, titleCaseTeam, usd } from '../src/render/util.ts'
 
@@ -27,21 +27,16 @@ describe('helpers', () => {
     expect(kalshiFeeCents(50, 1)).toBe(2)
     for (let p = 1; p < 50; p++) expect(kalshiFeeCents(p, 100)).toBe(kalshiFeeCents(100 - p, 100))
   })
-
-  it('spreads chart labels apart without reordering them', () => {
-    const out = spreadLabels([100, 105, 300, 302], 30, 0, 400)
-    expect(out[1]! - out[0]!).toBeGreaterThanOrEqual(30)
-    expect(out[3]! - out[2]!).toBeGreaterThanOrEqual(30)
-    expect(out).toEqual([...out].sort((a, b) => a - b))
-  })
 })
 
 describe('rendered page', () => {
   const html = renderBody()
 
-  it('renders three case studies and seven expandable entries', () => {
+  it('renders three case studies, Hardset first, and six expandable entries', () => {
     expect(html.match(/<article class="plate"/g) ?? []).toHaveLength(3)
-    expect(html.match(/<details class="entry"/g) ?? []).toHaveLength(7)
+    expect([...html.matchAll(/<article class="plate" id="([\w-]+)"/g)].map((m) => m[1])).toEqual(['hardset', 'faultline', 'chessbot'])
+    expect(html.match(/<details class="entry"/g) ?? []).toHaveLength(6)
+    expect(html.toLowerCase()).not.toContain('isonade')
   })
 
   it('numbers every figure once and in order', () => {
@@ -71,7 +66,7 @@ describe('rendered page', () => {
 
   it('puts the three case studies on the first screen and hides the inert filter bar', () => {
     const title = html.slice(0, html.indexOf('</header>'))
-    for (const id of ['faultline', 'isonade', 'chessbot']) expect(title).toContain(`href="#${id}"`)
+    for (const id of ['hardset', 'faultline', 'chessbot']) expect(title).toContain(`href="#${id}"`)
     expect(title).toContain('mailto:')
     expect(html).toMatch(/class="filters"[^>]*hidden/)
   })

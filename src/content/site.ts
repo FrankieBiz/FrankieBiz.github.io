@@ -5,10 +5,10 @@ export const site = {
   url: 'https://frankiebiz.github.io/',
   title: 'Frankie Bisignano: projects, 2025–2026',
   description:
-    'High-school student near Philadelphia looking for an internship in quant research, machine learning, iOS or developer tooling. Projects include a checker for AI-written bug fixes, a market simulator and an in-browser chess coach.',
+    'High-school student near Philadelphia looking for an internship in quant research, machine learning, iOS or developer tooling. Projects include an iOS app for logging weight training, a checker for AI-written bug fixes and an in-browser chess coach.',
   lede: [
     'I’m a high-school student near Philadelphia looking for an internship in quant research, machine learning, iOS or developer tooling.',
-    'Start with a checker for AI-written bug fixes, a market simulator whose stress tests rejected its own strategy, and a chess coach that runs Stockfish in your browser.',
+    'Start with an iOS app for logging weight training, a checker for AI-written bug fixes and a chess coach that runs Stockfish in your browser.',
   ],
   links: {
     /**

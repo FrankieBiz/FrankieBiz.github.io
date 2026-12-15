@@ -47,21 +47,18 @@ The other previews share its footprint where space allows, with room to grow on 
   changes the receipt. Selecting a patch reprices it and checks both coupon cases.
   Use pencil for the primary action and changed code. Label the local example
   separately from the assertion count in the recorded repair.
-- **Isonade** uses the pencil line for the optimistic simulation. A range input and
-  crosshair select the same sample. The source has sample positions without individual
-  timestamps, so intermediate times are marked approximate within the three-day
-  window. Only the final results share a comparison axis,
-  with ink losses left of zero and pencil gains right. Selected rows explain the
-  settings without changing the path or time.
+- **Hardset** mounts its two CI release screenshots side by side on the mat (`--paper-2`),
+  with the `--r-device` corners used for phone screenshots elsewhere. Each screen opens
+  the enlarged view; there are no other controls. Both stay side by side on phones.
 
 Use existing type, spacing and focus tokens. Keep controls at least 44px tall.
 Changes are instant, including under reduced motion. No autoplay or forced scrolling.
 
 Three full case studies follow with the plate
 numeral in columns 1–3, title, plain-language descriptor and result in 4–12, artifacts
-(wide screenshots and the Isonade chart span the full width; diffs, tables and small
+(wide screenshots span the full width; diffs, tables, phone screenshots and small
 screenshots sit in 4–12 or 4–8), then marginalia (1–3), project-specific sections (4–9)
-and evidence (10–12). The remaining seven projects are expandable entries in a single
+and evidence (10–12). The remaining six projects are expandable entries in a single
 list; the shelf of smaller work comes after them. Below 900px everything stacks; below
 600px the charts switch to a narrow drawing with larger type and the phone screenshots
 show one large screen with a link to the second.
@@ -78,7 +75,7 @@ Radii: `--r-none` 0 (rules, figures, tables), `--r-ctl` 2px (buttons, focus ring
 | --- | --- | --- |
 | `--dur-fast` | 120ms | Button border on hover. |
 | `--dur-med` | 200ms | Folio (plate-turning control) appearing and leaving. |
-| `--dur-slow` | 300ms | The one orchestrated moment: a paper wipe that uncovers the Isonade chart once. |
+| `--dur-slow` | 300ms | Reserved for a larger transition. Nothing uses it at present. |
 | `--ease-out` | `cubic-bezier(0.2, 0.7, 0.2, 1)` | Entrances. |
 | `--ease-in` | `cubic-bezier(0.5, 0, 0.75, 0)` | Exits. |
 | `--ease-in-out` | `cubic-bezier(0.45, 0, 0.25, 1)` | In-place changes. |
@@ -86,7 +83,7 @@ Radii: `--r-none` 0 (rules, figures, tables), `--r-ctl` 2px (buttons, focus ring
 Only `transform` and `opacity` animate. Filtering the index is instant (it is a frequent
 action). Hover effects are gated to `(hover: hover)`.
 
-Reduced motion: the chart wipe is skipped, smooth scrolling is off, the folio fades in
+Reduced motion: smooth scrolling is off, the folio fades in
 1ms with no movement, and press-down transforms are removed. Everything stays visible
 and functional.
 
@@ -95,12 +92,10 @@ and functional.
 - **Entry filter**: text toggles with `aria-pressed` and an underline for the active one;
   result count announced politely. Hidden without JavaScript, since it would be inert.
 - **Plate turning**: ← and → turn plates only while a plate covers the reading line (not
-  while the chart or a dialog has focus, and never from About or Contact). A sticky index follows the three case studies and marks the
+  while a preview, a form field or a dialog has focus, and never from About or Contact). A sticky index follows the three case studies and marks the
   current one. For shorter entries the folio is
   a quiet label in the left margin column, shown only at 1100px and wider so it can't
   cover an artifact.
 - **Enlarge**: every screenshot is a link to its full-size file; with JavaScript it opens
   in a modal `<dialog>` (opacity fade, none under reduced motion) and Escape returns focus.
 - **Entries**: native `<details>`; linking to an entry's id opens it.
-- **Chart scrubber**: pointer or ← → (Shift for 6 hours, Home/End) reads every series'
-  value at that hour into a live region under the chart.

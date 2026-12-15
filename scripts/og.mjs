@@ -30,7 +30,7 @@ li { border-top: 1px solid #bdbbb1; padding-top: 8px; }
 <h1><span>Frankie</span><span>Bisignano</span></h1>
 <div class="bottom">
 <p class="sub">Quant research, machine learning, iOS and developer tooling.</p>
-<ol><li><span class="n">I</span><span class="t">FaultLine</span></li><li><span class="n">II</span><span class="t">Isonade</span></li><li><span class="n">III</span><span class="t">ChessBot</span></li></ol>
+<ol><li><span class="n">I</span><span class="t">Hardset</span></li><li><span class="n">II</span><span class="t">FaultLine</span></li><li><span class="n">III</span><span class="t">ChessBot</span></li></ol>
 </div>
 </body></html>`
 

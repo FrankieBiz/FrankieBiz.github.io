@@ -1,8 +1,8 @@
-import { replay, shop } from './previews.ts'
+import { shop } from './previews.ts'
 import { groups, PINS, projects, shelf } from '../content/projects.ts'
 import { site } from '../content/site.ts'
 import type { Artifact, Evidence, ImageSpec, Project, Section } from '../content/types.ts'
-import { feeChart, isonadeChart, powerBoard } from './charts.ts'
+import { feeChart, powerBoard } from './charts.ts'
 import { esc, roman, srcset } from './util.ts'
 
 const groupLabel = (id: string) => groups.find((g) => g.id === id)?.label ?? id
@@ -48,14 +48,15 @@ function preview(p: Project): string {
 <button type="button" class="inspect" hidden aria-controls="opera">Inspect 6…Nf6</button>`
   }
   if (p.id === 'faultline' && first?.kind === 'diff') return shop(first)
-  const results = p.artifacts[1]
-  if (p.id === 'isonade' && results?.kind === 'table') return replay(results)
+  if (p.id === 'hardset' && first?.kind === 'phones') {
+    return `<div class="screens">${first.images.map((i) => zoomImg(i, '(min-width: 640px) 200px, 42vw')).join('')}</div>`
+  }
   throw new Error(`Missing preview for ${p.id}`)
 }
 
 const subjects: Record<string, [string, string]> = {
+  hardset: ['Weight training log for iOS', 'Release screens rendered by CI: logging a set with the rest timer running, and the week’s sets per muscle, each marked with a confidence level.'],
   faultline: ['AI patch verification', 'The quick patch stops the crash. Try it with TENOFF.'],
-  isonade: ['Market simulation in Rust', 'The curve shows the optimistic simulation. The other runs show final results only.'],
   chessbot: ['Chess analysis with Stockfish', 'In the 1858 Opera Game, why does 6…Nf6 lose a pawn? Stockfish shows the reply.'],
 }
 
@@ -121,7 +122,7 @@ ${rest.map((i) => `<a class="zoom phone-more" href="${esc(`${i.src}-${i.widths[i
 </div>`
     }
     case 'chart':
-      return a.chart === 'isonade-equity' ? isonadeChart() : a.chart === 'kalshi-fee' ? feeChart() : powerBoard()
+      return a.chart === 'kalshi-fee' ? feeChart() : powerBoard()
     case 'table':
       return `${a.title ? `<p class="fig-title">${esc(a.title)}</p>` : ''}<table class="doc-table"><thead><tr>${a.head.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${a.rows
         .map((r) => `<tr>${r.map((c, i) => (i === 0 ? `<th scope="row">${cell(c)}</th>` : `<td${/^[−+]\$/.test(c) ? ' class="num"' : ''}>${cell(c)}</td>`)).join('')}</tr>`)

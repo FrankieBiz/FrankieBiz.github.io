@@ -32,6 +32,9 @@ const check = (name, ok, detail = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`)
 }
 const settle = (page) => page.evaluate(() => document.fonts.ready)
+// The Hardset screens load lazily once their preview is shown.
+const screensLoaded = (page) => page.waitForFunction(() => [...document.querySelectorAll('#preview-hardset .screens img')]
+  .every((img) => img.complete && img.naturalWidth > 0), null, { timeout: 5000 }).catch(() => {})
 const scrollThrough = (page) =>
   page.evaluate(async () => {
     for (let y = 0; y < document.body.scrollHeight; y += 600) {
@@ -64,7 +67,7 @@ try {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     check(`${label}: no horizontal overflow`, overflow <= 0, `${overflow}px`)
     check(`${label}: no console errors`, errors.length === 0, errors.join(' | '))
-    const firstPlate = await page.evaluate(() => Math.round(document.querySelector('#faultline').getBoundingClientRect().top + scrollY))
+    const firstPlate = await page.evaluate(() => Math.round(document.querySelector('#hardset').getBoundingClientRect().top + scrollY))
     const pageLen = await page.evaluate(() => document.body.scrollHeight)
     check(`${label}: first plate starts at ${firstPlate}px; page is ${pageLen}px`, true)
     const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze()
@@ -132,39 +135,17 @@ try {
     check('recorded fix prices the missing coupon too', await receipt.locator('[data-actual]').innerText() === '$19.99')
     await shop.locator('.reset').click()
 
-    await preview('isonade').click()
-    const market = page.locator('.market')
-    const slider = market.getByRole('slider')
-    const amount = market.locator('.pnl')
-    check('optimistic path ends above both realistic results', await amount.innerText() === '+$32.95' &&
-      (await market.locator('.results span').allTextContents()).join(' ').includes('+$32.95 −$10.22 −$19.53'))
-    await slider.press('Home')
-    check('Home selects the start', await amount.innerText() === '$0.00')
-    await slider.press('ArrowRight')
-    await slider.press('ArrowRight')
-    check('arrow keys update time and net P&L without turning plates', await amount.innerText() === '+$2.79' &&
-      (await slider.getAttribute('aria-valuetext')).includes('0 h 26 m') && page.url() === BASE)
-    await slider.press('End')
-    const plot = await market.locator('.plot').boundingBox()
-    await page.mouse.move(plot.x + plot.width, plot.y + 10)
-    await page.mouse.down()
-    await page.mouse.move(plot.x + plot.width * 0.5, plot.y + 20, { steps: 10 })
-    await page.mouse.up()
-    check('dragging the plot synchronizes the marker and slider', await amount.innerText() === '+$15.54' &&
-      Math.abs(parseFloat(await market.locator('circle').getAttribute('cx')) - 50) < 1 &&
-      Math.abs(Number(await slider.inputValue()) - 166.5) < 1)
-    for (const [label, detail, delta] of [
-      ['Stress', '2 bp fee', '−$52.48'], ['Optimistic', '0 bp maker fee', 'baseline'], ['Measured', '1 bp fee', '−$43.17'],
-    ]) {
-      await market.getByRole('button', { name: new RegExp(label) }).click()
-      check(`${label} comparison leaves the optimistic replay in place`, await amount.innerText() === '+$15.54' &&
-        (await market.locator('.setting').innerText()).includes(detail) && (await market.locator('.swing').innerText()).includes(delta))
-    }
+    await preview('hardset').press('Enter')
+    const screens = page.locator('#preview-hardset .screens img')
+    await screensLoaded(page)
+    const loaded = await screens.evaluateAll((imgs) => imgs.map((img) => img.complete && img.naturalWidth > 0 && img.getBoundingClientRect().width))
+    check('Hardset preview mounts both release screens', loaded.length === 2 && loaded.every((w) => w >= 180), loaded.join(', '))
+    await page.screenshot({ path: `${OUT}/1440-preview-hardset.png` })
     await preview('chessbot').click()
     await page.locator('.inspect').click()
-    await preview('isonade').click()
-    check('returning to the replay keeps its cursor and comparison', await amount.innerText() === '+$15.54' &&
-      (await market.locator('.swing').innerText()).includes('−$43.17'))
+    await preview('hardset').click()
+    check('switching previews shows one at a time', await page.locator('.preview:visible').count() === 1 &&
+      await page.locator('#preview-hardset').isVisible())
     await preview('chessbot').click()
     check('returning to ChessBot keeps its move detail', await page.locator('#opera.detail').isVisible())
     await page.locator('.inspect').click()
@@ -195,30 +176,22 @@ try {
     })
     check('index shown on a plate and clear of artifacts', folioHits === '', folioHits)
 
-    await page.click('.plate-index a[href="#isonade"]')
+    await page.click('.plate-index a[href="#hardset"]')
     await page.waitForTimeout(700)
-    await page.screenshot({ path: `${OUT}/1440-plate-isonade.png` })
-    const box = await page.locator('.chart-isonade svg.chart-wide').boundingBox()
-    await page.mouse.move(box.x + box.width * 0.45, box.y + box.height * 0.5)
-    await page.waitForTimeout(100)
-    const readout = await page.locator('.scrub-readout').textContent()
-    check('chart scrubber reads real values', /Hour \d+\..*Naive market maker −?\$/.test(readout ?? ''), readout?.slice(0, 80))
-    await page.locator('.chart-isonade').press('Home')
-    await page.keyboard.press('ArrowRight')
-    check('study chart keeps its arrow keys', (await page.locator('.scrub-readout').innerText()).startsWith('Hour 1.') &&
-      page.url().endsWith('#isonade'))
-    await page.locator('#isonade .fig-table').scrollIntoViewIfNeeded()
-    await page.waitForTimeout(200)
-    await page.screenshot({ path: `${OUT}/1440-isonade-realistic.png` })
+    await page.screenshot({ path: `${OUT}/1440-plate-hardset.png` })
     await page.mouse.move(10, 10)
-    await page.evaluate(() => document.querySelector('#isonade .plate-title').scrollIntoView({ block: 'start', behavior: 'instant' }))
+    await page.evaluate(() => document.querySelector('#hardset .plate-title').scrollIntoView({ block: 'start', behavior: 'instant' }))
     await page.waitForTimeout(300)
-    await page.locator('#isonade .plate-desc').click()
-    await page.keyboard.press('ArrowRight')
-    await page.waitForTimeout(900)
-    const hash = await page.evaluate(() => location.hash)
-    const folio = await page.locator('.plate-index [aria-current] span').textContent()
-    check('ArrowRight on a plate turns to the next plate', hash === '#chessbot' && folio === 'III', `${hash} folio ${folio}`)
+    await page.locator('#hardset .plate-desc').click()
+    const turn = async () => {
+      await page.keyboard.press('ArrowRight')
+      await page.waitForTimeout(900)
+      return [await page.evaluate(() => location.hash), await page.locator('.plate-index [aria-current] span').textContent()]
+    }
+    const [hash, folio] = await turn()
+    check('ArrowRight on a plate turns to the next plate', hash === '#faultline' && folio === 'II', `${hash} folio ${folio}`)
+    const [hash3, folio3] = await turn()
+    check('ArrowRight again reaches the third plate', hash3 === '#chessbot' && folio3 === 'III', `${hash3} folio ${folio3}`)
     await page.screenshot({ path: `${OUT}/1440-plate-chessbot.png` })
 
     // Click to enlarge.
@@ -252,11 +225,11 @@ try {
     check('filter shows only market research entries', shown === 2, `${shown} entries`)
     await page.screenshot({ path: `${OUT}/1440-more-filtered.png` })
     await page.click('.filter[data-filter="all"]')
-    await page.goto(`${BASE}#hardset`, { waitUntil: 'networkidle' })
+    await page.goto(`${BASE}#kalshi-weather`, { waitUntil: 'networkidle' })
     await page.waitForTimeout(700)
-    const open = await page.evaluate(() => document.querySelector('#hardset').open)
+    const open = await page.evaluate(() => document.querySelector('#kalshi-weather').open)
     check('linking to an entry opens it', open)
-    await page.screenshot({ path: `${OUT}/1440-entry-hardset.png` })
+    await page.screenshot({ path: `${OUT}/1440-entry-kalshi-weather.png` })
     await page.goto(`${BASE}#whsdsc`, { waitUntil: 'networkidle' })
     await page.waitForTimeout(700)
     await page.screenshot({ path: `${OUT}/1440-entry-whsdsc.png` })
@@ -275,7 +248,7 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' })
     const page = await ctx.newPage()
     await page.goto(BASE, { waitUntil: 'networkidle' })
-    for (const id of ['faultline', 'isonade']) {
+    for (const id of ['faultline', 'hardset']) {
       await page.locator(`[aria-controls="preview-${id}"]`).tap()
       const panel = page.locator(`#preview-${id}`)
       const y = await page.evaluate(() => scrollY)
@@ -284,16 +257,17 @@ try {
         await panel.getByRole('button', { name: 'Quick patch' }).tap()
         check('phone checkout shows the wrong price', (await panel.locator('.response').innerText()).includes('Wrong total'))
       } else {
-        await panel.locator('.plot').tap()
-        await panel.getByRole('button', { name: /Stress/ }).tap()
-        check('phone replay and stress comparison', await panel.locator('.pnl').innerText() === '+$15.54' &&
-          (await panel.locator('.swing').innerText()).includes('−$52.48'))
+        await screensLoaded(page)
+        const widths = await panel.locator('.screens img').evaluateAll((imgs) => imgs.map((img) => Math.round(img.getBoundingClientRect().width)))
+        check('phone preview shows both Hardset screens side by side', widths.length === 2 && widths.every((w) => w >= 140), widths.join(', '))
       }
       check(`phone ${id} stays in place and fits`, await page.evaluate((top) =>
         scrollY === top && document.documentElement.scrollWidth <= innerWidth, y))
       const axe = await new AxeBuilder({ page }).include(`#preview-${id}`).analyze()
       results.axe[id] = axe.violations.map((v) => v.id)
       check(`${id} preview axe violations`, !axe.violations.length, results.axe[id].join(', '))
+      // Element screenshots scroll the page, so this comes after the stays-in-place check.
+      if (id === 'hardset') await panel.screenshot({ path: `${OUT}/390-preview-hardset.png` })
     }
     await ctx.close()
   }
@@ -302,9 +276,6 @@ try {
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })
     const page = await ctx.newPage()
-    await page.goto(`${BASE}#isonade`, { waitUntil: 'networkidle' })
-    await page.waitForTimeout(700)
-    await page.screenshot({ path: `${OUT}/390-plate-isonade.png` })
     await page.goto(`${BASE}#faultline`, { waitUntil: 'networkidle' })
     await page.waitForTimeout(500)
     await page.locator('#faultline .fig-diff').scrollIntoViewIfNeeded()
@@ -314,7 +285,7 @@ try {
     await page.locator('#hardset .artifact-phones').scrollIntoViewIfNeeded()
     const phoneW = await page.locator('#hardset .phone img').first().evaluate((el) => Math.round(el.getBoundingClientRect().width))
     check('390: phone screenshot is readable size', phoneW >= 260, `${phoneW}px wide`)
-    await page.screenshot({ path: `${OUT}/390-entry-hardset.png` })
+    await page.screenshot({ path: `${OUT}/390-plate-hardset.png` })
     await ctx.close()
   }
 
@@ -322,13 +293,11 @@ try {
   {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
     const page = await ctx.newPage()
-    await page.goto(`${BASE}#isonade`, { waitUntil: 'networkidle' })
+    await page.goto(`${BASE}#hardset`, { waitUntil: 'networkidle' })
     await page.waitForTimeout(300)
-    const armed = await page.locator('.chart-isonade.wipe-armed').count()
     const smooth = await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)
-    check('reduced motion: chart wipe disabled', armed === 0)
     check('reduced motion: no smooth scrolling', smooth === 'auto', smooth)
-    await page.screenshot({ path: `${OUT}/1440-reduced-motion-isonade.png` })
+    await page.screenshot({ path: `${OUT}/1440-reduced-motion-hardset.png` })
     await ctx.close()
   }
 
@@ -339,7 +308,7 @@ try {
     await page.goto(BASE, { waitUntil: 'networkidle' })
     const plates = await page.locator('article.plate').count()
     const entries = await page.locator('details.entry').count()
-    check('no-JS: three case studies and seven entries present', plates === 3 && entries === 7, `${plates} + ${entries}`)
+    check('no-JS: three case studies and six entries present', plates === 3 && entries === 6, `${plates} + ${entries}`)
     check('no-JS: all three case links visible without inactive preview buttons',
       await page.locator('.start a:visible').count() === 3 && await page.locator('.showcase button:visible').count() === 0)
     const filtersVisible = await page.locator('.filters').isVisible()
