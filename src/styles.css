@@ -360,14 +360,32 @@ a {
   width: 100%;
 }
 
+/* Hardset release screens, mounted side by side; each opens the enlarged view. */
+.screens {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 12.5rem));
+  justify-content: center;
+  gap: var(--s-6);
+  padding: var(--s-5);
+  background: var(--paper-2);
+}
+
+@media (max-width: 639px) {
+  .screens {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-3);
+    padding: var(--s-3);
+  }
+}
+
 /* BuggyShop checkout ------------------------------------------------ */
-.shop, .market {
+.shop {
   font-size: var(--t-s);
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
 }
 
-:is(.shop, .market) button {
+.shop button {
   cursor: pointer;
   min-height: 44px;
   font: inherit;
@@ -416,7 +434,7 @@ a {
   border-bottom: 1px dashed;
 }
 
-.receipt p, .shop-head, .patch li, .quote, .time, .axis {
+.receipt p, .shop-head, .patch li {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -467,7 +485,7 @@ a {
   margin-bottom: var(--s-3);
 }
 
-.inspector strong, .quote strong {
+.inspector strong {
   font: 720 var(--t-l)/1.25 var(--f-display);
 }
 
@@ -556,196 +574,8 @@ a {
   color: var(--ink-2);
 }
 
-/* Isonade simulation ------------------------------------------------ */
-.market {
-  background: var(--paper-2);
-  padding: var(--s-4) var(--s-5);
-}
-
-.quote {
-  align-items: center;
-  margin-bottom: var(--s-2);
-}
-
-.quote div:last-child {
-  text-align: right;
-}
-
-.quote .pnl {
-  font: 500 var(--t-xl)/1.2 var(--f-mono);
-  color: var(--pencil);
-}
-
-.timeline {
-  --plot-height: clamp(10rem, 13vw, 12rem);
-  position: relative;
-  margin-inline: var(--s-7) var(--s-3);
-}
-
-.plot {
-  display: block;
-  width: 100%;
-  height: var(--plot-height);
-  overflow: visible;
-  cursor: crosshair;
-  touch-action: pan-y pinch-zoom;
-  user-select: none;
-}
-
-.plot :is(path, polyline), .results path {
-  stroke: var(--rule);
-  vector-effect: non-scaling-stroke;
-  fill: none;
-}
-
-.plot polygon {
-  fill: var(--pencil);
-  opacity: 0.12;
-}
-
-.plot polyline {
-  stroke: var(--pencil);
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-}
-
-.plot .zero, .results path, .plot line {
-  stroke: var(--ink);
-}
-
-.plot line {
-  stroke-dasharray: 4 3;
-}
-
-.plot circle {
-  fill: var(--pencil);
-  stroke: var(--paper);
-  stroke-width: 2;
-}
-
-.ticks, .axis, .time span, .results span {
-  font: var(--t-xs)/1.4 var(--f-mono);
-}
-
-.ticks {
-  position: absolute;
-  right: calc(100% + var(--s-2));
-  height: var(--plot-height);
-  display: grid;
-  grid-template-rows: repeat(5, 1fr);
-  align-items: end;
-  text-align: right;
-}
-
-.ticks span {
-  transform: translateY(50%);
-}
-
-.timeline input {
-  display: block;
-  width: calc(100% + var(--s-4));
-  margin: calc(-1 * var(--s-3)) calc(-1 * var(--s-2)) 0;
-  position: relative;
-  height: 44px;
-  cursor: ew-resize;
-  appearance: none;
-  background: transparent;
-  accent-color: var(--pencil);
-}
-
-.timeline input::-webkit-slider-runnable-track {
-  height: 2px;
-  background: var(--ink-2);
-}
-
-.timeline input::-webkit-slider-thumb {
-  appearance: none;
-  width: var(--s-4);
-  height: var(--s-5);
-  margin-top: calc(1px - var(--s-3));
-  border-radius: var(--r-ctl);
-  background: var(--pencil);
-}
-
-.timeline input::-moz-range-track {
-  background: var(--ink-2);
-  height: 2px;
-}
-
-.timeline input::-moz-range-thumb {
-  background: var(--pencil);
-  border: 0;
-  width: var(--s-4);
-  height: var(--s-5);
-  border-radius: var(--r-ctl);
-}
-
-.timeline input:focus-visible {
-  outline-offset: 0;
-}
-
-.axis {
-  color: var(--ink-2);
-}
-
-.time, .results p {
-  font-weight: 600;
-  padding-block: var(--s-2);
-}
-
-.time label { cursor: pointer; }
-.time span, .results span { font-size: var(--t-s); }
-
-.results p {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-}
-
-.results .swing {
-  color: var(--pencil);
-  font-weight: 500;
-}
-
-.results {
-  border-top: 1px solid;
-}
-
-.market .results button {
-  display: grid;
-  grid-template-columns: 7em 1fr 6em;
-  align-items: center;
-  width: 100%;
-  text-align: left;
-  padding-block: 0;
-}
-
-.results [aria-pressed=true] {
-  background: var(--paper);
-  font-weight: 600;
-  text-decoration: underline;
-}
-
-.results span {
-  text-align: right;
-  font-weight: 500;
-}
-
-.results svg {
-  width: 100%;
-  height: 44px;
-}
-
-.gain { fill: var(--pencil); }
-.loss { fill: var(--ink); }
-
-.setting {
-  padding-top: var(--s-2);
-  min-height: calc(1lh + var(--s-2));
-}
-
 @media (hover: hover) {
-  :is(.market, .shop) button:hover {
+  .shop button:hover {
     text-decoration: underline;
     text-decoration-thickness: 2px;
   }
@@ -761,7 +591,7 @@ a {
 }
 
 @media (max-width: 639px) {
-  .shop, .market { font-size: var(--t-xs); }
+  .shop { font-size: var(--t-xs); }
   .shop { grid-template-columns: minmax(0, 1fr); }
   .receipt {
     margin: var(--s-5) var(--s-4) 0;
@@ -791,12 +621,6 @@ a {
   .shop-head { margin: 0; }
   .patch strong + p { min-height: 3lh; }
   .filename { margin-block: var(--s-3) var(--s-1); }
-  .market { padding: var(--s-3); }
-  .time, .results p { padding-block: var(--s-1); }
-  .market .results button { grid-template-columns: 6em 1fr 5.5em; }
-  .quote strong { font-size: var(--t-m); }
-  .quote .pnl { font-size: var(--t-l); }
-  .setting { min-height: calc(2lh + var(--s-2)); }
 }
 
 @media (max-width: 374px) {
@@ -809,7 +633,6 @@ a {
   .inspector { padding-inline: var(--s-3); }
   .inspector strong { font-size: var(--t-m); }
   .versions button { padding-inline: var(--s-1); }
-  .time span, .results .swing { font-size: var(--t-xs); }
 }
 
 .plate-index {
@@ -946,7 +769,6 @@ a {
   grid-column: 4 / span 5;
 }
 
-.plate-fig.fig-chart:has(.chart-isonade) > *,
 .plate-fig.fig-image:not(.fig-small) > * {
   grid-column: 1 / span 12;
 }
@@ -1003,7 +825,8 @@ a {
   width: min(320px, 42%);
 }
 
-.phone img {
+.phone img,
+.screens img {
   border-radius: var(--r-device);
   outline: 1px solid rgb(26 27 24 / 0.25);
 }
@@ -1414,48 +1237,9 @@ a {
   fill: none;
 }
 
-.chart .s-naive {
-  stroke: var(--ink);
-  stroke-width: 1.5;
-}
-
-.chart .s-ofi {
-  stroke: var(--ink-2);
-  stroke-width: 1.5;
-  stroke-dasharray: 6 4;
-}
-
-.chart .s-param {
-  stroke: var(--ink-2);
-  stroke-width: 1.5;
-  stroke-dasharray: 1 4;
-}
-
 .chart .step {
   stroke: var(--ink);
   stroke-width: 1.5;
-}
-
-.chart text.end {
-  font-family: var(--f-mono);
-  font-size: 13px;
-  font-weight: 500;
-  stroke: none;
-  fill: var(--ink);
-}
-
-.chart text.end.s-model {
-  fill: var(--pencil);
-}
-
-.chart .end-label {
-  font-family: var(--f-text);
-  font-size: 11.5px;
-  fill: var(--ink-2);
-}
-
-.chart .leader {
-  stroke: var(--rule);
 }
 
 .chart .note {
@@ -1467,54 +1251,6 @@ a {
 
 .chart .note.s-model {
   fill: var(--pencil);
-}
-
-.chart .scrub[hidden] {
-  display: none;
-}
-
-.chart .scrub-line {
-  stroke: var(--ink);
-  stroke-width: 1;
-}
-
-.chart-isonade {
-  cursor: crosshair;
-  touch-action: pan-y;
-}
-
-.chart-isonade:focus-visible {
-  outline-offset: 6px;
-}
-
-.scrub-readout {
-  margin-top: var(--s-2);
-  min-height: 1.5em;
-  font-family: var(--f-mono);
-  font-size: var(--t-xs);
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.scrub-readout .m {
-  color: var(--pencil);
-}
-
-.chart-wipe {
-  position: absolute;
-  inset: 0;
-  background: var(--paper);
-  display: none;
-  pointer-events: none;
-}
-
-.chart.wipe-armed .chart-wipe {
-  display: block;
-}
-
-.chart.wipe-armed.drawn .chart-wipe {
-  transform: translateX(101%);
-  transition: transform var(--dur-slow) var(--ease-out);
 }
 
 .doc-table {
@@ -2020,9 +1756,6 @@ a {
   .folio.on {
     transition-duration: 1ms;
   }
-  .chart-wipe {
-    display: none !important;
-  }
   .zoom-dialog[open] {
     animation: none;
   }
@@ -2287,7 +2020,6 @@ a {
 }
 
 @media print {
-  .chart-wipe,
   .folio,
   .filters,
   .skip {

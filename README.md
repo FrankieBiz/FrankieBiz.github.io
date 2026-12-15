@@ -1,7 +1,7 @@
 # Frankie Bisignano: a catalogue of work
 
 Version 2 of the portfolio. A static, one-page catalogue: the three strongest projects
-on the first screen and as full case studies, then seven concise, expandable entries
+on the first screen and as full case studies, then six concise, expandable entries
 you can filter by area, then a shelf of smaller work. Each project shows a real artifact
 from its repository and links its evidence at a pinned commit (private evidence is
 labelled as checked locally). The design system is in [DESIGN.md](DESIGN.md).
@@ -34,7 +34,7 @@ Requires Node 22.12+. `npm run qa` uses Playwright's Chromium
   (and on each dev request), so the page is complete without JavaScript.
 - `src/main.ts`: progressive enhancement only: the entry filter, opening linked entries,
   keyboard plate turning, click-to-enlarge,
-  and the Isonade chart's scrubber and one-time reveal.
+  and the first-screen previews (switching, the FaultLine checkout and the ChessBot move detail).
 - `src/data/*.json`: chart data with provenance (repository, commit, path), written by
   `npm run data` from the public repositories via `gh`.
 - `public/artifacts/`: screenshots fetched from the public repositories by

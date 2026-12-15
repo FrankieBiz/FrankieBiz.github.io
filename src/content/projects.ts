@@ -12,7 +12,6 @@ export const groups: Group[] = [
 /** Commits the public evidence links point at, so a claim can be checked as it was made. */
 export const PINS: Record<string, string> = {
   Faultline: 'd55094c099935fc4751cce0df105580164c76c31',
-  'HFT-Crypto-Experiment': '4733876a8cde46fcd55a8a3b1798803c65733e66',
   ChessBot: '358fd6bcc935fa31c4c132c8b1681ea1cea81bfe',
   hardset: 'b87ec514e6c37b756e8a28987c1de5d199c6aef7',
   WHSDSC_2026: 'a816d4f788a81142cbd3b5f04bc4e359eea51176',
@@ -27,6 +26,64 @@ const gh = (repo: string) => `https://github.com/FrankieBiz/${repo}`
  * projects become full case studies; the rest are concise, expandable entries.
  */
 export const projects: Project[] = [
+  {
+    id: 'hardset',
+    title: 'Hardset',
+    descriptor: 'An iOS app for logging weight training',
+    group: 'apps',
+    year: '2026',
+    featured: true,
+    result: 'Log sets per machine and see weekly volume per muscle, marked with how confident the estimate is. 746 engine and storage tests pass on Linux; it hasn’t run on a physical iPhone yet.',
+    stack: ['Swift', 'SwiftUI', 'SQLite', 'CloudKit'],
+    repo: gh('hardset'),
+    isPrivate: false,
+    evidence: [
+      { repo: 'hardset', path: 'README.md', note: 'Test counts, invariants, device status' },
+      { repo: 'hardset', path: 'DECISIONS.md', note: 'Sign-out data-loss decision' },
+    ],
+    artifacts: [
+      {
+        kind: 'phones',
+        images: [
+          {
+            src: 'artifacts/hardset-train',
+            widths: [330, 660],
+            width: 1320,
+            height: 2868,
+            alt: 'Hardset logging screen: three sets of 225 pounds for 8 reps, a new-records note marked moderate confidence, and a rest timer at 1:37.',
+          },
+          {
+            src: 'artifacts/hardset-volume',
+            widths: [330, 660],
+            width: 1320,
+            height: 2868,
+            alt: 'Hardset volume screen: 14 working sets in the last 7 days, with per-muscle counts for chest, front delts and triceps, each marked moderate confidence.',
+          },
+        ],
+        caption: 'Release screenshots rendered by CI: logging a set with the rest timer running, and the weekly volume screen, which draws no target line because no weekly target is established.',
+      },
+    ],
+    sections: [
+      {
+        head: 'What it does',
+        paras: ['Local-first, CloudKit-synced, no accounts. It tracks load on the specific machines you use, counts sets per muscle fractionally, and labels estimates such as a one-rep max with a confidence level.'],
+      },
+      {
+        head: 'How it’s tested',
+        paras: [
+          'The engine imports only Foundation, so 379 core tests and 367 storage tests run on Linux. A macOS runner compiles the app and widget, runs 148 snapshot and UI-logic tests, and drives lifter journeys in the Simulator. The README notes that swiftc -typecheck gave a false all-clear on actor-isolation errors, so concurrency changes are checked with swift build.',
+        ],
+      },
+      {
+        head: 'A decision',
+        paras: ['The sync library’s default response to an iCloud sign-out erases local data. Hardset keeps an explicit implementation of that callback, recorded in DECISIONS.md as something that must not regress.'],
+      },
+      {
+        head: 'Not yet',
+        paras: ['CloudKit sync, AlarmKit alarms and a real StoreKit purchase are still on the device checklist.'],
+      },
+    ],
+  },
   {
     id: 'faultline',
     title: 'FaultLine',
@@ -110,72 +167,6 @@ export const projects: Project[] = [
     ],
   },
   {
-    id: 'isonade',
-    title: 'Isonade',
-    descriptor: 'A crypto market-making simulator written in Rust',
-    group: 'quant',
-    year: '2026',
-    featured: true,
-    result:
-      'Replays order-book data at 389k–457k ticks a second to test quoting strategies. Its best strategy made $32.95 in an optimistic simulation and lost money in every window once fills were realistic, so I stopped the project.',
-    stack: ['Rust', 'Python', 'NumPy'],
-    repo: gh('HFT-Crypto-Experiment'),
-    isPrivate: false,
-    evidence: [
-      { repo: 'HFT-Crypto-Experiment', path: 'proofs/results/ethusdc_results.json', note: 'Chart data' },
-      { repo: 'HFT-Crypto-Experiment', path: 'proofs/README.md', note: 'Sealed test results and speed' },
-      { repo: 'HFT-PLY', path: 'docs/RESEARCH_DOSSIER.md', private: true, note: 'Realistic-fill post-mortem' },
-    ],
-    note: 'V3 of the same strategy lost $109.56 on the same sealed tape.',
-    artifacts: [
-      {
-        kind: 'chart',
-        chart: 'isonade-equity',
-        caption:
-          'Optimistic simulation: profit and loss on the sealed 72-hour ETHUSDC test, 28–30 March 2024, with a pessimistic queue position but no trade-backed fills, 10 ms round trip, zero maker fee, $25,000 starting capital each. Data: proofs/results/ethusdc_results.json, downsampled from 4,323 points.',
-      },
-      {
-        kind: 'table',
-        title: 'The same strategy with realistic fills',
-        head: ['Test', 'Setting', 'Result'],
-        rows: [
-          ['ETHUSDC, 28–30 Mar 2024', 'Trade-backed fills, measured delay, 1 bp fee', '−$10.22'],
-          ['ETHUSDC, 28–30 Mar 2024', 'Wide delay stress, 2 bp fee', '−$19.53'],
-          ['ETHUSDC, 26–27 Mar 2024', 'Trade-backed fills, measured delay, 1 bp fee', '−$22.49'],
-          ['ETHUSDC, 26–27 Mar 2024', 'Wide delay stress, 2 bp fee', '−$23.13'],
-          ['Paper run on live feeds, 30 Nov 2026', '100 maker fills, $149,917.85 turnover, 0 bp fee', '+$7.11'],
-          ['Same run', 'At a 1 bp fee', '−$7.88'],
-          ['Same run', '32 fills that landed while a cancel was in flight', '−$7.91'],
-        ],
-        caption: 'From the post-mortem in a private repository, checked against a local copy. These are the numbers that ended the project.',
-      },
-    ],
-    sections: [
-      {
-        head: 'The question',
-        paras: ['Could a small cross-market strategy make money quoting crypto perpetuals from a home internet connection?'],
-      },
-      {
-        head: 'The simulator',
-        paras: [
-          'A discrete-event engine in Rust with fixed-point prices, separate exchange and client clocks, a cancel queue that can lose races, and a strictly pessimistic place in the queue. The strategy on top blends a one-second MLP with a five-second ridge regression over 28 features, plus two toxicity models that pull only the exposed quote. Every study runs train, then validate, then a sealed 72-hour test the model never saw.',
-        ],
-      },
-      {
-        head: 'In the simulator',
-        paras: [
-          'On the sealed ETHUSDC tape, the model strategy finished +$32.95 while a naive market maker lost $1,592.61. The deflated Sharpe probability was 0.452 on 92 fills, which isn’t evidence of an edge.',
-        ],
-      },
-      {
-        head: 'With realistic fills',
-        paras: [
-          'Requiring a real trade before counting a maker fill, and using measured delays, turned every ETHUSDC window negative. The engine handled a tick in 2.13 microseconds; the measured feed and cancel delay from home was 90–126 milliseconds, and quotes were picked off before cancels arrived. I closed the crypto work and moved to weather markets, where speed matters far less.',
-        ],
-      },
-    ],
-  },
-  {
     id: 'chessbot',
     title: 'ChessBot',
     descriptor: 'A browser extension that reviews chess games with Stockfish 19',
@@ -229,63 +220,6 @@ export const projects: Project[] = [
         paras: [
           'The coach names a tactic only when Stockfish’s line actually wins material or mates. The review button appears only after a Chess.com game is over, so the extension can’t run during live play. AI explanations are off until you add your own key.',
         ],
-      },
-    ],
-  },
-  {
-    id: 'hardset',
-    title: 'Hardset',
-    descriptor: 'An iOS app for logging weight training',
-    group: 'apps',
-    year: '2026',
-    result: 'Log sets per machine and see weekly volume per muscle, marked with how confident the estimate is. 746 engine and storage tests pass on Linux; it hasn’t run on a physical iPhone yet.',
-    stack: ['Swift', 'SwiftUI', 'SQLite', 'CloudKit'],
-    repo: gh('hardset'),
-    isPrivate: false,
-    evidence: [
-      { repo: 'hardset', path: 'README.md', note: 'Test counts, invariants, device status' },
-      { repo: 'hardset', path: 'DECISIONS.md', note: 'Sign-out data-loss decision' },
-    ],
-    artifacts: [
-      {
-        kind: 'phones',
-        images: [
-          {
-            src: 'artifacts/hardset-train',
-            widths: [330, 660],
-            width: 1320,
-            height: 2868,
-            alt: 'Hardset logging screen: three sets of 225 pounds for 8 reps, a new-records note marked moderate confidence, and a rest timer at 1:37.',
-          },
-          {
-            src: 'artifacts/hardset-volume',
-            widths: [330, 660],
-            width: 1320,
-            height: 2868,
-            alt: 'Hardset volume screen: 14 working sets in the last 7 days, with per-muscle counts for chest, front delts and triceps, each marked moderate confidence.',
-          },
-        ],
-        caption: 'Release screenshots rendered by CI: logging a set with the rest timer running, and the weekly volume screen, which draws no target line because no weekly target is established.',
-      },
-    ],
-    sections: [
-      {
-        head: 'What it does',
-        paras: ['Local-first, CloudKit-synced, no accounts. It tracks load on the specific machines you use, counts sets per muscle fractionally, and labels estimates such as a one-rep max with a confidence level.'],
-      },
-      {
-        head: 'How it’s tested',
-        paras: [
-          'The engine imports only Foundation, so 379 core tests and 367 storage tests run on Linux. A macOS runner compiles the app and widget, runs 148 snapshot and UI-logic tests, and drives lifter journeys in the Simulator. The README notes that swiftc -typecheck gave a false all-clear on actor-isolation errors, so concurrency changes are checked with swift build.',
-        ],
-      },
-      {
-        head: 'A decision',
-        paras: ['The sync library’s default response to an iCloud sign-out erases local data. Hardset keeps an explicit implementation of that callback, recorded in DECISIONS.md as something that must not regress.'],
-      },
-      {
-        head: 'Not yet',
-        paras: ['CloudKit sync, AlarmKit alarms and a real StoreKit purchase are still on the device checklist.'],
       },
     ],
   },

@@ -14,17 +14,3 @@ export function checkout(version: Version, coupon: boolean) {
   const actual = discount === null ? null : subtotal - discount
   return { discount, expected, actual, status: actual === null ? 500 : 201, passed: actual === expected }
 }
-
-// The sealed March window covers three days. extract-data.mjs takes every
-// 13th minute bar and appends the final sample (a shorter last interval).
-export function samplePercent(index: number, sourceLength: number) {
-  const bar = Math.min(index * Math.ceil(sourceLength / 360), sourceLength - 1)
-  return 100 * bar / (sourceLength - 1)
-}
-
-export function elapsed(percent: number) {
-  const minutes = Math.round(72 * 60 * percent / 100)
-  if (!minutes) return 'Start · 0 h'
-  if (minutes === 72 * 60) return 'End · 72 h'
-  return `≈ ${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')} m`
-}

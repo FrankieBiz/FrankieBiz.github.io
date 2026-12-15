@@ -24,8 +24,8 @@ web
 ## Product Purpose
 
 A one-page, static catalogue of Frankie Bisignano's projects from 2025 to 2026, built to
-win an internship. It leads with three featured projects (FaultLine, Isonade, ChessBot) as
-full case studies, follows with seven shorter entries that can be filtered by area, then
+win an internship. It leads with three featured projects (Hardset, FaultLine, ChessBot) as
+full case studies, follows with six shorter entries that can be filtered by area, then
 a shelf of smaller work, About, and contact.
 
 **Stated goal (owner's brief):** internship recruiters should find the portfolio unique
@@ -39,9 +39,9 @@ success metric is recorded in the repository (**unconfirmed** how success is mea
 A portfolio where every claim can be checked. Each project shows a real artifact from
 its own repository (a recorded diff, a chart drawn from committed data, a benchmark
 table, a screenshot), and every number links to a file at a pinned commit. Private work
-is labelled as checked against a local copy and is never linked. Results that went
-against the author are shown as plainly as wins: Isonade's realistic-fill losses that
-ended the project sit next to its headline chart.
+is labelled as checked against a local copy and is never linked. Limits are shown as
+plainly as wins: Hardset's headline result says it hasn't run on a physical iPhone yet,
+and the pre-registered trading studies say none of them claims an edge.
 
 ## Operating Context
 
@@ -50,8 +50,8 @@ ended the project sit next to its headline chart.
 - The site is hosted on GitHub Pages and deployed by `.github/workflows/deploy.yml` on
   pushes to `main`. Pull requests are built and tested but not deployed.
 - The page is generated at build time from `src/content/` and works with JavaScript
-  turned off. JavaScript adds the entry filter, arrow-key plate turning, the chart
-  readout and click-to-enlarge.
+  turned off. JavaScript adds preview switching on the first screen, the entry filter,
+  arrow-key plate turning and click-to-enlarge.
 
 ## Capabilities and Constraints
 
@@ -92,8 +92,7 @@ Open decisions (from the README's "Before publishing" list):
 
 - Screenshots: `public/artifacts/*.webp` (FaultLine inspector, ChessBot review, Hardset
   phone screens, Beyond Limits site).
-- Chart data with provenance: `src/data/isonade-ethusdc.json`,
-  `src/data/whsdsc-power.json`.
+- Chart data with provenance: `src/data/whsdsc-power.json`.
 - Social image: `public/og.png`.
 - Absent, do not fabricate: a résumé PDF, testimonials or references, employer or
   internship history, press, awards beyond the Wharton competition entry, and any live

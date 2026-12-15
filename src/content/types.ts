@@ -31,7 +31,7 @@ export interface ImageSpec {
 export type Artifact =
   | ({ kind: 'image'; caption: string; size?: 'wide' | 'small' } & ImageSpec)
   | { kind: 'phones'; images: ImageSpec[]; caption: string }
-  | { kind: 'chart'; chart: 'isonade-equity' | 'kalshi-fee' | 'whsdsc-power'; caption: string }
+  | { kind: 'chart'; chart: 'kalshi-fee' | 'whsdsc-power'; caption: string }
   | { kind: 'table'; head: string[]; rows: string[][]; caption: string; title?: string }
   | { kind: 'flow'; steps: { actor: string; action: string; human?: boolean }[]; caption: string }
   | { kind: 'diff'; file: string; lines: string[]; record: [string, string][]; caption: string }
